@@ -1,37 +1,23 @@
 .resume {
-  min-height: 100svh;
-  background: #e8e6e1;
-  color: #111;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--text);
 }
 
 .sheet {
-  padding: 1.25rem 1rem 2rem;
-}
-
-.hint {
-  max-width: 42rem;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 0 1.25rem 2.5rem;
-  font-family: Georgia, "Times New Roman", serif;
-  font-size: 0.85rem;
-  line-height: 1.45;
-  color: rgba(0, 0, 0, 0.55);
-}
-
-.hint code {
-  font-size: 0.8em;
+  padding: clamp(32px, 5vw, 64px) clamp(20px, 3vw, 40px) clamp(64px, 8vw, 96px);
 }
 
 @media print {
   .resume {
     background: #fff;
+    color: #111;
   }
 
   .sheet {
+    max-width: none;
     padding: 0;
-  }
-
-  .hint {
-    display: none !important;
   }
 }

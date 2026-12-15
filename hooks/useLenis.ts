@@ -40,8 +40,10 @@ export function subscribeLenisScroll(callback: LenisScrollCallback) {
   };
 }
 
-export function useLenis() {
+export function useLenis(enabled = true) {
   useEffect(() => {
+    if (!enabled) return;
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
@@ -115,5 +117,5 @@ export function useLenis() {
       document.documentElement.classList.remove("lenis");
       delete win.__lenis__;
     };
-  }, []);
+  }, [enabled]);
 }

@@ -10,6 +10,7 @@ import { Loader } from "@/components/Loader/Loader";
 import { Navigation } from "@/components/Navigation";
 import { ShapeOverlay } from "@/components/ShapeOverlay";
 import { useLenis } from "@/hooks/useLenis";
+import { isPortfolioRoute } from "@/lib/routes";
 
 type ProvidersProps = {
   children: React.ReactNode;
@@ -17,13 +18,14 @@ type ProvidersProps = {
 
 export function Providers({ children }: ProvidersProps) {
   const pathname = usePathname();
-  const isResume = pathname?.startsWith("/resume");
+  const isResume = pathname?.startsWith("/resume") ?? false;
+  const onPortfolio = isPortfolioRoute(pathname);
 
-  useLenis();
+  useLenis(onPortfolio);
 
   return (
     <SystemModeProvider>
-      {!isResume ? (
+      {onPortfolio && !isResume ? (
         <>
           <ShapeOverlay />
           <BarOverlay />

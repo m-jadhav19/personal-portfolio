@@ -12,14 +12,10 @@ export function ResumeDocument() {
         <p className={styles.meta}>
           <a href={`mailto:${resume.email}`}>{resume.email}</a>
           {resume.links.map((link) => (
-            <span key={link.href}>
-              {" · "}
-              <a href={link.href} target="_blank" rel="noopener noreferrer">
-                {link.label}
-              </a>
-            </span>
+            <a key={link.href} href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
           ))}
-          {" · "}
           <span>{resume.phone}</span>
         </p>
       </header>
