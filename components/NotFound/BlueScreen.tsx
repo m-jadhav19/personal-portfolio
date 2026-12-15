@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 
@@ -128,9 +129,9 @@ export function BlueScreen() {
         </section>
 
         <div className={styles.actions}>
-          <a className={styles.command} data-action="home" href="/">
+          <Link className={styles.command} data-action="home" href="/">
             Go home
-          </a>
+          </Link>
           <button
             type="button"
             className={styles.command}
