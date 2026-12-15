@@ -305,7 +305,7 @@ export function FeaturedWork() {
                     </div>
 
                     <div className={styles.mediaFrame} data-chapter-media>
-                      <ProjectMedia project={project}>
+                      <ProjectMedia project={project} priority={index === 0}>
                         <Magnetic className={styles.liveSlot} strength={0.16}>
                           <a
                             href={project.url}

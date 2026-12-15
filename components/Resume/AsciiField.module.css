@@ -1,0 +1,25 @@
+.field,
+.fx {
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.field {
+  z-index: 0;
+  background: transparent;
+}
+
+.fx {
+  z-index: 4;
+}
+
+@media print {
+  .field,
+  .fx {
+    display: none !important;
+  }
+}

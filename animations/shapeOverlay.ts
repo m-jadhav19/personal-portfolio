@@ -123,6 +123,35 @@ export async function playScrollToTop() {
   }
 }
 
+/** Same cover/reveal used for back-to-top, for route changes. */
+export async function playPageTransition(
+  duringCover: () => void | Promise<void>,
+) {
+  if (prefersReducedShapeMotion()) {
+    await duringCover();
+    return;
+  }
+
+  const lenis = getLenis();
+  lenis?.stop();
+  // Keep default accent blue (not scroll-top background).
+  clearOverlayTheme();
+
+  try {
+    // Always navigate: never abort when a prior wipe is mid-flight.
+    // playCover/playReveal kill+replace any active timeline.
+    await playCover();
+    await duringCover();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+    await playReveal();
+  } finally {
+    lenis?.start();
+    clearOverlayTheme();
+  }
+}
+
 export function buildPathData(points: number[], isOpened: boolean) {
   let d = isOpened ? `M 0 0 V ${points[0]} C` : `M 0 ${points[0]} C`;
 
@@ -144,12 +173,16 @@ function isCovered(points: number[][]) {
   return points.every((path) => path.every((value) => value === 100));
 }
 
-export function createShapeOverlayController(paths: SVGPathElement[]) {
+export function createShapeOverlayController(
+  paths: SVGPathElement[],
+  options?: { startRevealed?: boolean },
+) {
   const numPaths = paths.length;
   const allPoints: number[][] = [];
   const pointsDelay: number[] = [];
   let isAnimating = false;
   let timeline: gsap.core.Timeline | null = null;
+  let settleActiveToggle: (() => void) | null = null;
 
   for (let i = 0; i < numPaths; i++) {
     const points: number[] = [];
@@ -159,7 +192,8 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
     }
   }
 
-  const startRevealed = prefersReducedShapeMotion();
+  const startRevealed =
+    options?.startRevealed === true || prefersReducedShapeMotion();
 
   if (startRevealed) {
     for (let i = 0; i < numPaths; i++) {
@@ -176,17 +210,25 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
     }
   };
 
+  const settleToggle = () => {
+    if (!settleActiveToggle) return;
+    const settle = settleActiveToggle;
+    settleActiveToggle = null;
+    isAnimating = false;
+    settle();
+  };
+
   const runToggle = (
     target: 0 | 100,
-    options?: {
+    toggleOptions?: {
       duration?: number;
       delayPointsMax?: number;
       delayPerPath?: number;
     },
   ) => {
-    const duration = options?.duration ?? DURATION;
-    const delayPointsMax = options?.delayPointsMax ?? DELAY_POINTS_MAX;
-    const delayPerPath = options?.delayPerPath ?? DELAY_PER_PATH;
+    const duration = toggleOptions?.duration ?? DURATION;
+    const delayPointsMax = toggleOptions?.delayPointsMax ?? DELAY_POINTS_MAX;
+    const delayPerPath = toggleOptions?.delayPerPath ?? DELAY_PER_PATH;
 
     if (prefersReducedShapeMotion()) {
       for (let i = 0; i < numPaths; i++) {
@@ -198,8 +240,11 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
       return Promise.resolve();
     }
 
-    if (timeline?.isActive()) {
+    // Killing an in-flight wipe must resolve its promise or route transitions hang.
+    if (timeline) {
       timeline.kill();
+      timeline = null;
+      settleToggle();
     }
 
     const revealing = target === 0;
@@ -211,6 +256,7 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
     isAnimating = true;
 
     return new Promise<void>((resolve) => {
+      settleActiveToggle = resolve;
       timeline = gsap.timeline({
         onUpdate: render,
         defaults: {
@@ -218,8 +264,8 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
           duration,
         },
         onComplete: () => {
-          isAnimating = false;
-          resolve();
+          timeline = null;
+          settleToggle();
         },
       });
 
@@ -271,7 +317,7 @@ export function createShapeOverlayController(paths: SVGPathElement[]) {
     destroy: () => {
       timeline?.kill();
       timeline = null;
-      isAnimating = false;
+      settleToggle();
     },
   };
 }

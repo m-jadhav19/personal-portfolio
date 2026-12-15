@@ -21,7 +21,12 @@ export function ResumeDocument() {
       </header>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Career Summary</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIndex} aria-hidden="true">
+            01
+          </span>
+          Career Summary
+        </h2>
         <p className={styles.summary}>{resume.summary}</p>
         <p className={styles.highlightsLabel}>
           <strong>Key Highlights:</strong>
@@ -36,7 +41,12 @@ export function ResumeDocument() {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Skills</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIndex} aria-hidden="true">
+            02
+          </span>
+          Skills
+        </h2>
         <ul className={styles.skills}>
           {resume.skills.map((skill) => (
             <li key={skill.label}>
@@ -47,7 +57,12 @@ export function ResumeDocument() {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Work Experience</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIndex} aria-hidden="true">
+            03
+          </span>
+          Work Experience
+        </h2>
         {resume.experience.map((job) => (
           <div key={`${job.company}-${job.dates}`} className={styles.entry}>
             <div className={styles.entryHead}>
@@ -70,7 +85,12 @@ export function ResumeDocument() {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Projects</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIndex} aria-hidden="true">
+            04
+          </span>
+          Projects
+        </h2>
         {resume.projects.map((project) => (
           <div key={project.title} className={styles.entry}>
             <div className={styles.entryHead}>
@@ -93,7 +113,12 @@ export function ResumeDocument() {
       </section>
 
       <section className={styles.section}>
-        <h2 className={styles.sectionTitle}>Education</h2>
+        <h2 className={styles.sectionTitle}>
+          <span className={styles.sectionIndex} aria-hidden="true">
+            05
+          </span>
+          Education
+        </h2>
         {resume.education.map((edu) => (
           <div key={edu.school} className={styles.entry}>
             <div className={styles.entryHead}>

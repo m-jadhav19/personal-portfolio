@@ -482,6 +482,21 @@ export function Cursor() {
         coordsRef.current.textContent = `X ${Math.round(mx)}  Y ${Math.round(my)}`;
       }
 
+      // Glyph sync lives in this loop so we don't run a second perpetual RAF.
+      if (destroyRef.current) {
+        setDisplayGlyph((current) =>
+          current === DESTROY_GLYPH ? current : DESTROY_GLYPH,
+        );
+      } else if (!framedRef.current) {
+        const nextGlyph = resolveIdleGlyph(
+          modeRef.current,
+          interruptGlyph.current,
+        );
+        setDisplayGlyph((current) =>
+          current === nextGlyph ? current : nextGlyph,
+        );
+      }
+
       frame = requestAnimationFrame(animate);
     };
 
@@ -536,25 +551,6 @@ export function Cursor() {
       resolveIdleGlyph(mode, interruptGlyph.current),
     );
   }, [mode, state, framed, glitch, activeEgg]);
-
-  // Keep Konami interrupt glyph visible while active.
-  useEffect(() => {
-    if (!active) return;
-    let frame = 0;
-    const syncGlyph = () => {
-      if (destroyRef.current) {
-        setDisplayGlyph((current) =>
-          current === DESTROY_GLYPH ? current : DESTROY_GLYPH,
-        );
-      } else if (!framedRef.current) {
-        const next = resolveIdleGlyph(modeRef.current, interruptGlyph.current);
-        setDisplayGlyph((current) => (current === next ? current : next));
-      }
-      frame = requestAnimationFrame(syncGlyph);
-    };
-    frame = requestAnimationFrame(syncGlyph);
-    return () => cancelAnimationFrame(frame);
-  }, [active]);
 
   if (!mounted || !active) return null;
 

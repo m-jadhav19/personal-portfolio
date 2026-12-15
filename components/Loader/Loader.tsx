@@ -73,6 +73,14 @@ function ProductionLoader() {
   const timingRef = useRef(getLoaderTiming(false, false));
 
   useEffect(() => {
+    // Returning from /resume remounts Loader; don't re-run the intro wipe or
+    // it will kill an in-flight page transition and leave the overlay stuck.
+    if (document.documentElement.dataset.intro === "complete") {
+      hasCompleted.current = true;
+      setIsHidden(true);
+      return;
+    }
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;

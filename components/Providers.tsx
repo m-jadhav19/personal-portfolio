@@ -8,6 +8,7 @@ import { DynamicFavicon } from "@/components/DynamicFavicon";
 import { SystemModeProvider } from "@/components/EasterEggs/SystemModeProvider";
 import { Loader } from "@/components/Loader/Loader";
 import { Navigation } from "@/components/Navigation";
+import { ResumeModeProvider } from "@/components/Resume/resumeMode";
 import { ShapeOverlay } from "@/components/ShapeOverlay";
 import { useLenis } from "@/hooks/useLenis";
 import { isPortfolioRoute } from "@/lib/routes";
@@ -21,21 +22,27 @@ export function Providers({ children }: ProvidersProps) {
   const isResume = pathname?.startsWith("/resume") ?? false;
   const onPortfolio = isPortfolioRoute(pathname);
 
-  useLenis(onPortfolio);
+  useLenis(onPortfolio && !isResume);
 
   return (
     <SystemModeProvider>
-      {onPortfolio && !isResume ? (
-        <>
-          <ShapeOverlay />
-          <BarOverlay />
-          <Loader />
-          <Navigation />
-          <Cursor />
-          <DynamicFavicon />
-        </>
-      ) : null}
-      {children}
+      <ResumeModeProvider>
+        {onPortfolio ? (
+          <>
+            <ShapeOverlay />
+            {!isResume ? (
+              <>
+                <BarOverlay />
+                <Loader />
+              </>
+            ) : null}
+            <Navigation />
+            <Cursor />
+            <DynamicFavicon />
+          </>
+        ) : null}
+        {children}
+      </ResumeModeProvider>
     </SystemModeProvider>
   );
 }

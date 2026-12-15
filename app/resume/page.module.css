@@ -1,13 +1,31 @@
 .resume {
+  --bg: #0e1111;
+  --text: #f4f4f0;
+  --foreground: #f4f4f0;
+  --muted: #8fa9b8;
+  --border: rgba(200, 218, 255, 0.12);
+  --accent: #2457ff;
+  --resume-ink: #e8e0cb;
+  --resume-paper: transparent;
+  position: relative;
   min-height: 100dvh;
-  background: var(--bg);
+  overflow-x: hidden;
+  background: #0e1111;
   color: var(--text);
 }
 
 .sheet {
-  max-width: 880px;
+  position: relative;
+  z-index: 1;
+  max-width: min(1100px, var(--grid-max));
   margin: 0 auto;
-  padding: clamp(32px, 5vw, 64px) clamp(20px, 3vw, 40px) clamp(64px, 8vw, 96px);
+  padding: calc(var(--nav-height) + clamp(32px, 5vw, 64px))
+    var(--grid-padding-inline) clamp(80px, 10vw, 140px);
+}
+
+.sheet[data-resume-mode="classic"] {
+  max-width: 8.5in;
+  padding: calc(var(--nav-height) + 1.25rem) 1rem 2rem;
 }
 
 @media print {

@@ -1,32 +1,33 @@
 .page {
   color: var(--text);
-  background: transparent;
+  background: var(--resume-paper, transparent);
   font-family: var(--font-description);
   font-size: 1rem;
   line-height: 1.55;
+  padding: 0;
 }
 
 .header {
   margin-bottom: var(--space-40);
-  padding-bottom: var(--space-24);
+  padding-bottom: var(--space-40);
   border-bottom: 1px solid var(--border);
 }
 
 .name {
   margin: 0;
   font-family: var(--font-display);
-  font-size: clamp(3rem, 8vw, 5.5rem);
-  font-weight: 500;
+  font-size: clamp(3rem, 10vw, 7rem);
+  font-weight: var(--font-bitcount-weight-light);
   line-height: 0.9;
-  letter-spacing: 0.03em;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 
 .meta {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 0.85rem;
-  margin: var(--space-16) 0 0;
+  gap: 0.45rem 1rem;
+  margin: var(--space-24) 0 0;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--text-label-size);
@@ -48,11 +49,21 @@
 
 .section {
   margin-top: var(--space-40);
+  padding-top: var(--space-24);
+  border-top: 1px solid var(--border);
+}
+
+.section:first-of-type {
+  border-top: 0;
+  padding-top: 0;
 }
 
 .sectionTitle {
-  margin: 0 0 var(--space-16);
-  color: var(--accent);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin: 0 0 var(--space-24);
+  color: var(--muted);
   font-family: var(--font-mono);
   font-size: var(--text-label-size);
   font-weight: 400;
@@ -61,18 +72,26 @@
   text-transform: uppercase;
 }
 
+.sectionIndex {
+  color: var(--accent);
+}
+
 .summary {
-  max-width: 40rem;
+  max-width: 42rem;
   margin: 0 0 var(--space-16);
+  font-family: var(--font-description);
+  font-size: clamp(1.05rem, 1.5vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.55;
   color: var(--muted);
 }
 
 .highlightsLabel {
-  margin: var(--space-16) 0 var(--space-8);
-  color: var(--foreground);
+  margin: var(--space-24) 0 var(--space-16);
+  color: var(--accent);
   font-family: var(--font-mono);
-  font-size: var(--text-label-size);
-  letter-spacing: var(--text-label-tracking);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
 }
 
@@ -85,8 +104,12 @@
 
 .list li,
 .skills li {
-  margin: 0.7rem 0 0;
+  margin: 0.85rem 0 0;
+  max-width: 46rem;
   color: var(--muted);
+  font-family: var(--font-description);
+  font-size: clamp(0.98rem, 1.2vw, 1.1rem);
+  line-height: 1.55;
 }
 
 .list strong,
@@ -96,9 +119,13 @@
 }
 
 .entry {
-  margin: var(--space-24) 0 0;
-  padding-top: var(--space-16);
+  margin: var(--space-40) 0 0;
+  padding-top: var(--space-24);
   border-top: 1px solid var(--border);
+}
+
+.entry:first-of-type {
+  margin-top: var(--space-16);
 }
 
 .entryHead,
@@ -111,7 +138,7 @@
 .entryHead {
   color: var(--foreground);
   font-family: var(--font-display);
-  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-size: clamp(1.25rem, 2.4vw, 1.75rem);
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;
@@ -127,7 +154,7 @@
 }
 
 .entrySub {
-  margin: 0.35rem 0 0;
+  margin: 0.45rem 0 0;
   color: var(--muted);
   font-family: var(--font-mono);
   font-size: 0.75rem;
@@ -140,6 +167,145 @@
   font-style: normal;
 }
 
+:global([data-resume-mode="classic"]) .page {
+  max-width: none;
+  padding: 1.25rem 1.35rem 2.5rem;
+  color: #111;
+  background: #fff;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11pt;
+  line-height: 1.35;
+}
+
+:global([data-resume-mode="classic"]) .header {
+  margin-bottom: 1rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  text-align: center;
+}
+
+:global([data-resume-mode="classic"]) .name {
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1.85rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  text-transform: none;
+  line-height: 1.2;
+}
+
+:global([data-resume-mode="classic"]) .meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 0.65rem;
+  margin-top: 0.35rem;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 0.92rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:global([data-resume-mode="classic"]) .meta a {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+:global([data-resume-mode="classic"]) .meta a:hover,
+:global([data-resume-mode="classic"]) .meta a:focus-visible {
+  color: #111;
+}
+
+:global([data-resume-mode="classic"]) .section {
+  margin-top: 0.85rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+:global([data-resume-mode="classic"]) .sectionTitle {
+  margin: 0 0 0.4rem;
+  padding-bottom: 0.2rem;
+  border-bottom: 1px solid #111;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+}
+
+:global([data-resume-mode="classic"]) .sectionIndex {
+  display: none;
+}
+
+:global([data-resume-mode="classic"]) .summary {
+  margin: 0 0 0.35rem;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11pt;
+}
+
+:global([data-resume-mode="classic"]) .highlightsLabel {
+  margin: 0.25rem 0;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:global([data-resume-mode="classic"]) .list,
+:global([data-resume-mode="classic"]) .skills {
+  margin: 0.15rem 0 0;
+  padding-left: 1.1rem;
+  list-style: disc;
+}
+
+:global([data-resume-mode="classic"]) .list li,
+:global([data-resume-mode="classic"]) .skills li {
+  margin: 0.15rem 0;
+  max-width: none;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 11pt;
+}
+
+:global([data-resume-mode="classic"]) .list strong,
+:global([data-resume-mode="classic"]) .skills strong {
+  color: #111;
+}
+
+:global([data-resume-mode="classic"]) .entry {
+  margin: 0.55rem 0 0.75rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
+:global([data-resume-mode="classic"]) .entryHead {
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:global([data-resume-mode="classic"]) .entryHead span {
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  letter-spacing: 0;
+}
+
+:global([data-resume-mode="classic"]) .entrySub {
+  margin: 0.1rem 0 0.25rem;
+  color: #111;
+  font-family: Georgia, "Times New Roman", Times, serif;
+  font-size: 0.95rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+:global([data-resume-mode="classic"]) .entrySub em {
+  font-style: italic;
+}
+
 @media (max-width: 700px) {
   .entryHead,
   .entrySub {
@@ -149,12 +315,15 @@
 }
 
 @media print {
-  .page {
+  .page,
+  :global([data-resume-mode="classic"]) .page,
+  :global([data-resume-mode="ascii"]) .page {
     color: #111;
     background: #fff;
     font-family: Georgia, "Times New Roman", serif;
     font-size: 11pt;
     line-height: 1.35;
+    padding: 0;
   }
 
   .name,

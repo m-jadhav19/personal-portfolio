@@ -10,6 +10,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import dynamic from "next/dynamic";
 
 import {
   clearOverlayTheme,
@@ -30,13 +31,25 @@ import { isDestroyDesktop } from "@/lib/easterEggs/destroy/desktop";
 import { resetScrollToTop } from "@/lib/lenis";
 import { eggToMode, type SystemMode } from "@/lib/systemMode";
 
-import { BrokenUxSimulator } from "./BrokenUxSimulator";
-import {
-  DestroyDesktopToast,
-  DestroySiteSimulator,
-} from "./DestroySiteSimulator";
-import { EasterEggPrompts } from "./EasterEggPrompts";
-import { Y2kMySpace } from "./Y2kMySpace";
+const BrokenUxSimulator = dynamic(
+  () =>
+    import("./BrokenUxSimulator").then((mod) => mod.BrokenUxSimulator),
+  { ssr: false },
+);
+const Y2kMySpace = dynamic(
+  () => import("./Y2kMySpace").then((mod) => mod.Y2kMySpace),
+  { ssr: false },
+);
+const DestroySiteSimulator = dynamic(
+  () =>
+    import("./DestroySiteSimulator").then((mod) => mod.DestroySiteSimulator),
+  { ssr: false },
+);
+const DestroyDesktopToast = dynamic(
+  () =>
+    import("./DestroySiteSimulator").then((mod) => mod.DestroyDesktopToast),
+  { ssr: false },
+);
 
 type SystemModeContextValue = {
   mode: SystemMode;
@@ -260,7 +273,6 @@ export function SystemModeProvider({ children }: SystemModeProviderProps) {
   return (
     <SystemModeContext.Provider value={value}>
       {children}
-      <EasterEggPrompts paused={activeEgg !== null} />
       {transitionDirection ? (
         <ThemeTransitionLoader
           direction={transitionDirection}

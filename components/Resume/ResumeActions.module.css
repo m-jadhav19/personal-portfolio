@@ -8,18 +8,21 @@
   gap: var(--space-24);
   padding: clamp(20px, 3vw, 32px) clamp(20px, 3vw, 40px);
   border-bottom: 1px solid var(--border);
-  background: var(--bg);
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(8px);
 }
 
 .group {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-16) var(--space-24);
 }
 
 .link,
 .button,
-.buttonSecondary {
+.buttonSecondary,
+.switch {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
@@ -42,12 +45,18 @@
   color: var(--accent);
 }
 
+.switch {
+  color: var(--accent);
+}
+
 .link:hover,
 .link:focus-visible,
 .button:hover,
 .button:focus-visible,
 .buttonSecondary:hover,
-.buttonSecondary:focus-visible {
+.buttonSecondary:focus-visible,
+.switch:hover,
+.switch:focus-visible {
   color: var(--accent);
   outline: none;
 }

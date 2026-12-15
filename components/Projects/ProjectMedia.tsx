@@ -9,9 +9,15 @@ import styles from "./FeaturedWork.module.css";
 type ProjectMediaProps = {
   project: Project;
   children?: ReactNode;
+  /** Keep the first visible chapter image eager for the opening transition. */
+  priority?: boolean;
 };
 
-export function ProjectMedia({ project, children }: ProjectMediaProps) {
+export function ProjectMedia({
+  project,
+  children,
+  priority = false,
+}: ProjectMediaProps) {
   const [isHovering, setIsHovering] = useState(false);
 
   return (
@@ -26,6 +32,9 @@ export function ProjectMedia({ project, children }: ProjectMediaProps) {
         alt=""
         className={styles.mediaImage}
         draggable={false}
+        loading={priority ? "eager" : "lazy"}
+        decoding="async"
+        fetchPriority={priority ? "high" : "auto"}
       />
       <span className={styles.mediaVeil} aria-hidden="true" />
       {children}

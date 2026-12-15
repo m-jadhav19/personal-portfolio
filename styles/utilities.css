@@ -84,3 +84,10 @@ html.lenis body {
 html.catalog-open [data-intro="portrait"] {
   pointer-events: none !important;
 }
+
+/* 404 route lock — keep scroll and page chrome from bleeding through */
+html.bsod-lock,
+html.bsod-lock body {
+  background: var(--bg);
+  overflow: hidden;
+}

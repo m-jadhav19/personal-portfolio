@@ -1,5 +1,6 @@
 import { ScrambleText } from "@/components/About/ScrambleText";
 import { Magnetic } from "@/components/Cursor/Magnetic";
+import { ResumeTransitionLink } from "@/components/Navigation/ResumeTransitionLink";
 import { portfolio } from "@/content/portfolio";
 
 import { BackToTopLink } from "./BackToTopLink";
@@ -92,9 +93,9 @@ export function ContactFooter() {
         <div className={styles.resumeNote}>
           Want the boring version?{" "}
           <Magnetic strength={0.2}>
-            <a href={portfolio.resumeUrl} data-cursor="link">
+            <ResumeTransitionLink href={portfolio.resumeUrl}>
               View résumé ↗
-            </a>
+            </ResumeTransitionLink>
           </Magnetic>
         </div>
 

@@ -1,6 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 import {
   createShapeOverlayController,
@@ -10,6 +11,7 @@ import {
 import styles from "./ShapeOverlay.module.css";
 
 export function ShapeOverlay() {
+  const pathname = usePathname();
   const pathRefs = useRef<(SVGPathElement | null)[]>([]);
 
   useLayoutEffect(() => {
@@ -19,13 +21,21 @@ export function ShapeOverlay() {
 
     if (paths.length === 0) return;
 
-    const controller = createShapeOverlayController(paths);
+    // Home cold load stays covered for the loader wipe. Resume (and any
+    // remount after intro) must start open so cover→navigate→reveal works.
+    const introComplete =
+      document.documentElement.dataset.intro === "complete";
+    const startRevealed = pathname !== "/" || introComplete;
+
+    const controller = createShapeOverlayController(paths, { startRevealed });
     registerShapeOverlay(controller);
 
     return () => {
       controller.destroy();
       registerShapeOverlay(null);
     };
+    // Intentionally mount-once: pathname is only for the initial start state.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (

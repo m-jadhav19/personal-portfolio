@@ -1,17 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import {
   INTRO_COMPLETE_EVENT,
   playNavigationIntro,
 } from "@/animations/navigation";
 import { navigation } from "@/content/navigation";
+import { resumeDocument } from "@/content/resume";
+import { useResumeMode } from "@/components/Resume/resumeMode";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { useHeroDocked } from "@/hooks/useHeroDocked";
 import { useMagneticHover } from "@/hooks/useMagneticHover";
 import { useSmoothScroll } from "@/hooks/useSmoothScroll";
+import { transitionViaOverlay } from "@/lib/routeTransition";
 
 import { HeaderSticker } from "./HeaderSticker";
 import { Logo } from "./Logo";
@@ -22,10 +25,15 @@ import styles from "./Navigation.module.css";
 
 export function Navigation() {
   const pathname = usePathname();
+  const router = useRouter();
+  const resumeMode = useResumeMode();
+  const isResume = pathname?.startsWith("/resume") ?? false;
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const stickerDocked = useHeroDocked(pathname);
   const scrollToSection = useSmoothScroll();
-  const activeSection = useActiveSection(navigation.map((item) => item.id));
+  const sectionIds = navigation.filter((item) => !item.href).map((item) => item.id);
+  const activeSection = useActiveSection(sectionIds);
+  const transitioning = useRef(false);
 
   const logoRef = useRef<HTMLSpanElement>(null);
   const linkRefs = useRef<HTMLAnchorElement[]>([]);
@@ -36,12 +44,14 @@ export function Navigation() {
   const magneticThree = useMagneticHover<HTMLDivElement>();
   const magneticFour = useMagneticHover<HTMLDivElement>();
   const magneticFive = useMagneticHover<HTMLDivElement>();
+  const magneticSix = useMagneticHover<HTMLDivElement>();
   const magneticHandlers = [
     magneticOne,
     magneticTwo,
     magneticThree,
     magneticFour,
     magneticFive,
+    magneticSix,
   ];
 
   useEffect(() => {
@@ -75,13 +85,34 @@ export function Navigation() {
     if (element) linkRefs.current[index] = element;
   };
 
-  if (pathname?.startsWith("/resume")) {
-    return null;
-  }
+  const goWithTransition = async (href: string) => {
+    if (transitioning.current) return;
+    transitioning.current = true;
+    try {
+      await transitionViaOverlay(href, (next) => {
+        router.push(next);
+      });
+    } finally {
+      transitioning.current = false;
+    }
+  };
+
+  const onNavigate = (id: string) => {
+    if (isResume) {
+      void goWithTransition(id === "top" ? "/" : `/#${id}`);
+      return;
+    }
+    void scrollToSection(id);
+  };
+
+  const onPageNavigate = (href: string) => {
+    if (href === pathname) return;
+    void goWithTransition(href);
+  };
 
   const headerClassName = [
     styles.header,
-    stickerDocked ? styles.headerDocked : "",
+    !isResume && stickerDocked ? styles.headerDocked : "",
   ]
     .filter(Boolean)
     .join(" ");
@@ -92,28 +123,72 @@ export function Navigation() {
         <div className={styles.inner}>
           <Logo
             innerRef={logoRef}
-            onClick={() => scrollToSection("top")}
+            href={isResume ? "/" : "#top"}
+            onClick={() => {
+              if (isResume) {
+                void goWithTransition("/");
+                return;
+              }
+              void scrollToSection("top");
+            }}
           />
 
           <nav className={styles.desktopNav} aria-label="Primary">
             {navigation.map((item, index) => {
               const magnetic = magneticHandlers[index];
+              const isPageLink = Boolean(item.href) || isResume;
+              const href = item.href ?? (isResume ? `/#${item.id}` : `#${item.id}`);
+              const isActive = item.href
+                ? isResume && item.id === "resume"
+                : !isResume && activeSection === item.id;
 
               return (
                 <NavItem
                   key={item.id}
                   number={item.number}
                   label={item.label}
-                  href={`#${item.id}`}
-                  isActive={activeSection === item.id}
-                  wrapRef={magnetic.ref}
+                  href={href}
+                  isPageLink={isPageLink}
+                  isActive={isActive}
+                  wrapRef={magnetic?.ref}
                   itemRef={setLinkRef(index)}
-                  onNavigate={scrollToSection}
-                  onMouseMove={magnetic.onMouseMove}
-                  onMouseLeave={magnetic.onMouseLeave}
+                  onNavigate={onNavigate}
+                  onPageNavigate={onPageNavigate}
+                  onMouseMove={magnetic?.onMouseMove ?? (() => undefined)}
+                  onMouseLeave={magnetic?.onMouseLeave ?? (() => undefined)}
                 />
               );
             })}
+
+            {isResume && resumeMode ? (
+              <div className={styles.resumeTools} aria-label="Resume actions">
+                <button
+                  type="button"
+                  className={styles.resumeTool}
+                  aria-pressed={resumeMode.mode === "ascii"}
+                  data-cursor="button"
+                  onClick={resumeMode.toggleMode}
+                >
+                  {resumeMode.mode === "ascii" ? "Classic resume" : "ASCII resume"}
+                </button>
+                <a
+                  href={resumeDocument.pdfPath}
+                  download="Mandar_Jadhav_Resume.pdf"
+                  className={styles.resumeTool}
+                  data-cursor="button"
+                >
+                  Download
+                </a>
+                <button
+                  type="button"
+                  className={styles.resumeTool}
+                  data-cursor="button"
+                  onClick={() => window.print()}
+                >
+                  Print
+                </button>
+              </div>
+            ) : null}
           </nav>
 
           <MobileNav
@@ -124,16 +199,18 @@ export function Navigation() {
         </div>
       </header>
 
-      {/* Outside the header so its difference blend doesn't invert the sticker. */}
-      <HeaderSticker
-        docked={stickerDocked}
-        onClick={() => scrollToSection("top")}
-      />
+      {!isResume ? (
+        <HeaderSticker
+          docked={stickerDocked}
+          onClick={() => scrollToSection("top")}
+        />
+      ) : null}
 
       <MobileMenu
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-        onNavigate={scrollToSection}
+        onNavigate={onNavigate}
+        onPageNavigate={onPageNavigate}
       />
     </>
   );

@@ -200,12 +200,6 @@
   animation-duration: 0.08s;
 }
 
-:global(html.bsod-lock),
-:global(html.bsod-lock body) {
-  background: var(--bg);
-  overflow: hidden;
-}
-
 @keyframes slice-a {
   0%,
   68%,

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { usePathname } from "next/navigation";
 
 import { closeMobileMenu, openMobileMenu } from "@/animations/navigation";
 import {
@@ -8,6 +9,8 @@ import {
   navigation,
   type MobileExtraLink,
 } from "@/content/navigation";
+import { resumeDocument } from "@/content/resume";
+import { useResumeMode } from "@/components/Resume/resumeMode";
 
 import styles from "./Navigation.module.css";
 
@@ -15,9 +18,18 @@ type MobileMenuProps = {
   isOpen: boolean;
   onClose: () => void;
   onNavigate: (id: string) => void;
+  onPageNavigate?: (href: string) => void;
 };
 
-export function MobileMenu({ isOpen, onClose, onNavigate }: MobileMenuProps) {
+export function MobileMenu({
+  isOpen,
+  onClose,
+  onNavigate,
+  onPageNavigate,
+}: MobileMenuProps) {
+  const pathname = usePathname();
+  const isResume = pathname?.startsWith("/resume") ?? false;
+  const resumeMode = useResumeMode();
   const overlayRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const linkRefs = useRef<HTMLAnchorElement[]>([]);
@@ -85,26 +97,68 @@ export function MobileMenu({ isOpen, onClose, onNavigate }: MobileMenuProps) {
         onClick={(event) => event.stopPropagation()}
       >
         <nav className={styles.mobileLinks} aria-label="Mobile">
-          {navigation.map((item, index) => (
-            <a
-              key={item.id}
-              ref={setLinkRef(index)}
-              href={`#${item.id}`}
-              className={styles.mobileLink}
-              data-cursor="nav"
-              onClick={(event) => {
-                event.preventDefault();
-                onClose();
-                onNavigate(item.id);
-              }}
-            >
-              <span className={styles.mobileLinkNumber}>{item.number}</span>
-              <span>{item.label}</span>
-            </a>
-          ))}
+          {navigation.map((item, index) => {
+            const isPageLink = Boolean(item.href) || isResume;
+            const href = item.href ?? (isResume ? `/#${item.id}` : `#${item.id}`);
+
+            return (
+              <a
+                key={item.id}
+                ref={setLinkRef(index)}
+                href={href}
+                className={styles.mobileLink}
+                data-cursor="nav"
+                onClick={(event) => {
+                  event.preventDefault();
+                  onClose();
+                  if (isPageLink) {
+                    onPageNavigate?.(href);
+                    return;
+                  }
+                  onNavigate(item.id);
+                }}
+              >
+                <span className={styles.mobileLinkNumber}>{item.number}</span>
+                <span>{item.label}</span>
+              </a>
+            );
+          })}
         </nav>
 
         <div className={styles.mobileExtras}>
+          {isResume && resumeMode ? (
+            <>
+              <button
+                type="button"
+                className={styles.mobileExtraLink}
+                onClick={() => {
+                  resumeMode.toggleMode();
+                  onClose();
+                }}
+              >
+                {resumeMode.mode === "ascii" ? "Classic resume" : "ASCII resume"}
+              </button>
+              <a
+                href={resumeDocument.pdfPath}
+                download="Mandar_Jadhav_Resume.pdf"
+                className={styles.mobileExtraLink}
+                data-cursor="nav"
+                onClick={() => onClose()}
+              >
+                Download
+              </a>
+              <button
+                type="button"
+                className={styles.mobileExtraLink}
+                onClick={() => {
+                  window.print();
+                  onClose();
+                }}
+              >
+                Print
+              </button>
+            </>
+          ) : null}
           {mobileExtraLinks.map((link: MobileExtraLink) => (
             <a
               key={link.label}

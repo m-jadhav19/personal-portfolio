@@ -1,3 +1,5 @@
+"use client";
+
 import type { Ref } from "react";
 
 import styles from "./Navigation.module.css";
@@ -7,9 +9,11 @@ type NavItemProps = {
   label: string;
   href: string;
   isActive?: boolean;
+  isPageLink?: boolean;
   wrapRef?: Ref<HTMLDivElement>;
   itemRef?: Ref<HTMLAnchorElement>;
   onNavigate: (id: string) => void;
+  onPageNavigate?: (href: string) => void;
   onMouseMove: (event: React.MouseEvent<HTMLDivElement>) => void;
   onMouseLeave: () => void;
 };
@@ -19,13 +23,16 @@ export function NavItem({
   label,
   href,
   isActive = false,
+  isPageLink = false,
   wrapRef,
   itemRef,
   onNavigate,
+  onPageNavigate,
   onMouseMove,
   onMouseLeave,
 }: NavItemProps) {
-  const id = href.replace("#", "");
+  const id = href.replace(/^#/, "").replace(/^\//, "");
+  const className = `${styles.navItem} ${isActive ? styles.navItemActive : ""}`;
 
   return (
     <div
@@ -37,13 +44,17 @@ export function NavItem({
       <a
         ref={itemRef}
         href={href}
-        className={`${styles.navItem} ${isActive ? styles.navItemActive : ""}`}
+        className={className}
         data-intro="nav-item"
         data-cursor="nav"
-        aria-current={isActive ? "true" : undefined}
+        aria-current={isActive ? (isPageLink ? "page" : "true") : undefined}
         onClick={(event) => {
           event.preventDefault();
-          onNavigate(id);
+          if (isPageLink) {
+            onPageNavigate?.(href);
+            return;
+          }
+          onNavigate(href.replace(/^#/, ""));
         }}
       >
         <span className={styles.activeDot} aria-hidden="true" />

@@ -68,7 +68,7 @@ export default function RootLayout({
       data-theme="dark"
       data-mode="default"
     >
-      <body className={shareTechMono.className}>
+      <body className={shareTechMono.className} suppressHydrationWarning>
         <Providers>{children}</Providers>
       </body>
     </html>
