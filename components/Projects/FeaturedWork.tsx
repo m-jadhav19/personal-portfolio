@@ -38,18 +38,33 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-/** Coverflow pose for a slide, from the old 3D work carousel. */
+/**
+ * Coverflow pose for a slide, from the old 3D work carousel. On wide
+ * screens the cards fan out to the right of the copy column, so earlier
+ * slides slip away to the left; on phones they peek on both sides.
+ */
 function slidePose(offset: number, compact: boolean) {
   const distance = Math.abs(offset);
-  const isActive = distance === 0;
-  const isNeighbour = distance === 1;
+  if (compact) {
+    return {
+      xPercent: offset * 92,
+      z: distance === 0 ? 0 : -220 - distance * 80,
+      rotationY: offset * -12,
+      scale: distance === 0 ? 1 : 0.86,
+      opacity: distance === 0 ? 1 : distance === 1 ? 0.35 : 0,
+      zIndex: 100 - distance * 10,
+    };
+  }
+  if (offset < 0) {
+    return { xPercent: -24, z: -160, rotationY: 0, scale: 0.92, opacity: 0, zIndex: 50 };
+  }
   return {
-    xPercent: offset * (compact ? 92 : 70),
-    z: isActive ? 0 : -220 - distance * 80,
-    rotationY: offset * (compact ? -12 : -32),
-    scale: isActive ? 1 : compact ? 0.86 : 0.8,
-    opacity: isActive ? 1 : isNeighbour ? (compact ? 0.35 : 0.5) : 0,
-    zIndex: 100 - distance * 10,
+    xPercent: offset === 0 ? 0 : 40 + offset * 22,
+    z: offset === 0 ? 0 : -200 - offset * 110,
+    rotationY: offset === 0 ? 0 : -30,
+    scale: offset === 0 ? 1 : 0.84 - offset * 0.04,
+    opacity: offset === 0 ? 1 : offset === 1 ? 0.45 : offset === 2 ? 0.16 : 0,
+    zIndex: 100 - offset * 10,
   };
 }
 
@@ -185,128 +200,111 @@ export function FeaturedWork() {
           </div>
 
           <div
-            className={styles.carousel}
+            className={styles.layout}
             role="region"
             aria-roledescription="carousel"
-            aria-label="Featured projects"
+            aria-label="Projects"
             onKeyDown={onKeyDown}
           >
-            <div
-              className={styles.viewport}
-              onPointerDown={onPointerDown}
-              onPointerUp={onPointerUp}
-              onPointerCancel={() => {
-                pointerStartRef.current = null;
-              }}
-            >
-              {projects.map((project, index) => {
-                const isActive = index === activeIndex;
-                return (
-                  <div
-                    key={project.id}
-                    ref={(node) => {
-                      slideRefs.current[index] = node;
-                    }}
-                    className={styles.slide}
-                    role="group"
-                    aria-roledescription="slide"
-                    aria-label={`${index + 1} of ${count}: ${project.title}`}
-                    aria-hidden={isActive ? undefined : true}
-                    data-active={isActive ? "" : undefined}
-                    onClick={isActive ? undefined : () => goTo(index)}
-                  >
-                    <div
-                      className={styles.slideInner}
-                      {...(!isActive ? { inert: true } : {})}
-                    >
-                      <ProjectMedia project={project} priority={index === 0}>
-                        <Magnetic className={styles.liveSlot} strength={0.16}>
-                          <a
-                            href={project.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={`${styles.liveButton} pi-host`}
-                            data-cursor="project"
-                          >
-                            Live <PixelIcon name="arrow-out" />
-                          </a>
-                        </Magnetic>
-                        <Magnetic className={styles.infoSlot} strength={0.14}>
-                          <button
-                            type="button"
-                            className={styles.infoButton}
-                            data-cursor="button"
-                            aria-label={`Read ${project.title}`}
-                            onClick={() => openDetail(project)}
-                          >
-                            <svg
-                              className={styles.infoIcon}
-                              viewBox="0 0 24 24"
-                              aria-hidden="true"
-                            >
-                              <circle
-                                cx="12"
-                                cy="12"
-                                r="8.25"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.75"
-                              />
-                              <path
-                                d="M12 11.25v5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="1.75"
-                                strokeLinecap="round"
-                              />
-                              <circle cx="12" cy="8" r="1" fill="currentColor" />
-                            </svg>
-                          </button>
-                        </Magnetic>
-                      </ProjectMedia>
-                    </div>
-                  </div>
-                );
-              })}
+            <div ref={copyRef} className={styles.copy}>
+              <div className={styles.copyText} aria-live="polite">
+                <p className={styles.chapterIndex} data-copy-line>
+                  {String(activeIndex + 1).padStart(2, "0")} / {total}
+                </p>
+                <h2 className={styles.title} data-copy-line>
+                  {projects[activeIndex].title}
+                </h2>
+                <p className={styles.description} data-copy-line>
+                  {projects[activeIndex].impact ?? projects[activeIndex].description}
+                </p>
+                <p className={styles.meta} data-copy-line>
+                  {chapterMeta(projects[activeIndex])}
+                </p>
+              </div>
+              <div className={styles.copyActions} data-copy-line>
+                <button
+                  type="button"
+                  className={styles.caseStudy}
+                  data-cursor="button"
+                  onClick={() => openDetail(projects[activeIndex])}
+                >
+                  Case study
+                </button>
+              </div>
+              <div className={styles.navRow}>
+              <button
+                type="button"
+                className={`${styles.navButton} ${styles.navPrev} pi-host`}
+                data-cursor="button"
+                aria-label="Previous project"
+                onClick={goPrev}
+              >
+                <span className={styles.navIconLeft}>
+                  <PixelIcon name="arrow-up" />
+                </span>
+              </button>
+              <button
+                type="button"
+                className={`${styles.navButton} ${styles.navNext} pi-host`}
+                data-cursor="button"
+                aria-label="Next project"
+                onClick={goNext}
+              >
+                <span className={styles.navIconRight}>
+                  <PixelIcon name="arrow-up" />
+                </span>
+              </button>
+              </div>
             </div>
 
-            <button
-              type="button"
-              className={`${styles.navButton} ${styles.navPrev} pi-host`}
-              data-cursor="button"
-              aria-label="Previous project"
-              onClick={goPrev}
-            >
-              <span className={styles.navIconLeft}>
-                <PixelIcon name="arrow-up" />
-              </span>
-            </button>
-            <button
-              type="button"
-              className={`${styles.navButton} ${styles.navNext} pi-host`}
-              data-cursor="button"
-              aria-label="Next project"
-              onClick={goNext}
-            >
-              <span className={styles.navIconRight}>
-                <PixelIcon name="arrow-up" />
-              </span>
-            </button>
-          </div>
-
-          <div ref={copyRef} className={styles.copy} aria-live="polite">
-            <p className={styles.chapterIndex} data-copy-line>
-              {String(activeIndex + 1).padStart(2, "0")}
-            </p>
-            <h2 className={styles.title} data-copy-line>
-              {projects[activeIndex].title}
-            </h2>
-            <p className={styles.description} data-copy-line>
-              {projects[activeIndex].impact ?? projects[activeIndex].description}
-            </p>
-            <p className={styles.meta} data-copy-line>
-              {chapterMeta(projects[activeIndex])}
-            </p>
+            <div className={styles.carousel}>
+              <div
+                className={styles.viewport}
+                onPointerDown={onPointerDown}
+                onPointerUp={onPointerUp}
+                onPointerCancel={() => {
+                  pointerStartRef.current = null;
+                }}
+              >
+                {projects.map((project, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <div
+                      key={project.id}
+                      ref={(node) => {
+                        slideRefs.current[index] = node;
+                      }}
+                      className={styles.slide}
+                      role="group"
+                      aria-roledescription="slide"
+                      aria-label={`${index + 1} of ${count}: ${project.title}`}
+                      aria-hidden={isActive ? undefined : true}
+                      data-active={isActive ? "" : undefined}
+                      onClick={isActive ? undefined : () => goTo(index)}
+                    >
+                      <div
+                        className={styles.slideInner}
+                        {...(!isActive ? { inert: true } : {})}
+                      >
+                        <ProjectMedia project={project} priority={index === 0}>
+                          <Magnetic className={styles.liveSlot} strength={0.16}>
+                            <a
+                              href={project.url}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className={`${styles.liveButton} pi-host`}
+                              data-cursor="project"
+                            >
+                              Live <PixelIcon name="arrow-out" />
+                            </a>
+                          </Magnetic>
+                        </ProjectMedia>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         </div>
 
