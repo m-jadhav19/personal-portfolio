@@ -21,7 +21,7 @@ function formatLocalTime(date: Date, timeZone: string) {
 
 export function HeroMeta() {
   const [time, setTime] = useState("");
-  const metaRef = useRef<HTMLDivElement>(null);
+  const metaRef = useRef<HTMLDListElement>(null);
   const timeZone = portfolio.contact.timezone;
 
   useEffect(() => {
@@ -53,26 +53,30 @@ export function HeroMeta() {
   }, []);
 
   return (
-    <div ref={metaRef} className={styles.meta} data-intro="meta-item">
-      <div className={styles.metaPrimary}>
-        <span className={styles.location}>
-          {portfolio.hero.location}
-          {time ? (
-            <>
-              {" "}
-              <span aria-hidden="true">—</span> {time}
-            </>
-          ) : null}
-        </span>
-
-        {portfolio.hero.availability ? (
-          <span className={styles.status}>
-            Open to work
-          </span>
-        ) : null}
+    <dl ref={metaRef} className={styles.meta} data-intro="meta-item">
+      <div className={styles.cell}>
+        <dt className={styles.label}>Based in</dt>
+        <dd className={styles.value}>{portfolio.hero.location}</dd>
       </div>
 
-      <p className={styles.stack}>{portfolio.heroStack.join(" · ")}</p>
-    </div>
+      <div className={styles.cell}>
+        <dt className={styles.label}>Local time</dt>
+        <dd className={styles.value}>
+          <span suppressHydrationWarning>{time || "\u00a0"}</span>
+        </dd>
+      </div>
+
+      {portfolio.hero.availability ? (
+        <div className={styles.cell}>
+          <dt className={styles.label}>Status</dt>
+          <dd className={styles.value}>Open to work</dd>
+        </div>
+      ) : null}
+
+      <div className={`${styles.cell} ${styles.stackCell}`}>
+        <dt className={styles.label}>Stack</dt>
+        <dd className={styles.stack}>{portfolio.heroStack.join(" · ")}</dd>
+      </div>
+    </dl>
   );
 }

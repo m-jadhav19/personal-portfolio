@@ -1,57 +1,67 @@
+/* Spec row: four labelled columns under a hairline, like the contact footer. */
 .meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr 1.6fr;
+  gap: var(--space-24);
+  width: 100%;
+  margin: 0;
+  padding-top: var(--space-16);
+  border-top: 1px solid var(--border);
+}
+
+.cell {
   display: flex;
   flex-direction: column;
-  gap: var(--space-16);
-  width: 100%;
-  font-family: var(--font-bitcount);
-  font-size: 0.8rem;
-  font-weight: var(--font-bitcount-weight);
-  letter-spacing: 0.05em;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--muted);
 }
 
-.metaPrimary {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: var(--space-24);
-  width: 100%;
-}
-
-.location,
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4em;
+.value {
+  margin: 0;
+  font-family: var(--font-bitcount);
+  font-size: 0.85rem;
+  font-weight: var(--font-bitcount-weight);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
 }
 
 .stack {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
+  line-height: 1.5;
   letter-spacing: 0.14em;
-  color: color-mix(in srgb, var(--foreground) 55%, transparent);
+  text-transform: uppercase;
+  color: var(--foreground);
 }
 
 html.intro-loading [data-intro="meta-item"] {
   opacity: 0;
 }
 
-html[data-easter-egg="myspace"] .meta {
+html[data-easter-egg="myspace"] .meta .value,
+html[data-easter-egg="myspace"] .meta .stack {
   font-family: var(--font-easter-myspace-body);
   color: var(--myspace-lavender, #c4a1ff);
 }
 
 @media (max-width: 767px) {
-  .metaPrimary {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: var(--space-16);
+  .meta {
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-16) var(--space-24);
   }
 
-  .stack {
-    font-size: 0.62rem;
-    line-height: 1.5;
+  .stackCell {
+    grid-column: 1 / -1;
   }
 }

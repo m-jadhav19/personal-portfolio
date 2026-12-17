@@ -29,7 +29,6 @@ export function Hero() {
   const portraitRef = useRef<HTMLDivElement>(null);
   const driftRef = useRef<HTMLDivElement>(null);
   const floatRef = useRef<HTMLDivElement>(null);
-  const cueRef = useRef<HTMLSpanElement>(null);
   const heroRef = useRef<HTMLElement>(null);
   const hasPlayedIntro = useRef(false);
 
@@ -70,7 +69,6 @@ export function Hero() {
     const drift = driftRef.current;
     const floatEl = floatRef.current;
     const hero = heroRef.current;
-    const cue = cueRef.current;
     if (!drift || !floatEl || !hero) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
@@ -102,17 +100,12 @@ export function Hero() {
         start: "top top",
         end: "center top",
         scrub: 0.55,
-        onUpdate: (self) => {
-          if (!cue) return;
-          cue.style.opacity = String(Math.max(0, 0.55 * (1 - self.progress)));
-        },
       },
     });
 
     return () => {
       window.removeEventListener(HERO_COMPLETE_EVENT, startIdle);
       idle?.kill();
-      if (cue) cue.style.opacity = "";
     };
   }, { scope: heroRef });
 
@@ -159,10 +152,6 @@ export function Hero() {
         </div>
         <HeroMeta />
       </div>
-      <span ref={cueRef} className={styles.scrollCue}>
-        Scroll to explore
-        <span className={styles.scrollCueChevron} aria-hidden="true" />
-      </span>
     </section>
   );
 }

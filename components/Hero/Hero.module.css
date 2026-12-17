@@ -102,16 +102,6 @@
   }
 }
 
-@keyframes scroll-cue {
-  0%,
-  100% {
-    transform: translateX(-50%) translateY(0);
-  }
-  50% {
-    transform: translateX(-50%) translateY(6px);
-  }
-}
-
 .portraitStage {
   position: absolute;
   left: 50%;
@@ -167,15 +157,14 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-16) var(--space-24);
-  max-width: 42rem;
+  gap: var(--space-16) var(--space-40, 2.5rem);
 }
 
 .pitch {
   margin: 0;
-  max-width: 34rem;
+  max-width: 40rem;
   font-family: var(--font-description);
-  font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+  font-size: clamp(1rem, 1.5vw, 1.25rem);
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
@@ -210,33 +199,6 @@
   outline: none;
 }
 
-.scrollCue {
-  position: absolute;
-  bottom: clamp(1.25rem, 2.5vh, 2rem);
-  left: 50%;
-  z-index: 2;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  transform: translateX(-50%);
-  font-family: var(--font-mono);
-  font-size: 0.7rem;
-  font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--muted);
-  opacity: 0.55;
-  pointer-events: none;
-  animation: scroll-cue 2.2s ease-in-out infinite;
-}
-
-.scrollCueChevron {
-  width: 0.38rem;
-  height: 0.38rem;
-  border-right: 1.5px solid currentColor;
-  border-bottom: 1.5px solid currentColor;
-  transform: rotate(45deg) translate(-1px, -1px);
-}
 
 html.intro-loading [data-intro="marquee-line"],
 html.intro-loading [data-intro="portrait"] {
@@ -246,8 +208,7 @@ html.intro-loading [data-intro="portrait"] {
 /* ─── PIMPMYRIDE — OG hero layout, MySpace palette + fonts only ─────────── */
 
 .heroMyspace .stage,
-.heroMyspace .footer,
-.heroMyspace .scrollCue {
+.heroMyspace .footer {
   position: relative;
   z-index: 2;
 }
@@ -259,12 +220,6 @@ html.intro-loading [data-intro="portrait"] {
   text-shadow:
     0.05em 0.06em 0 var(--myspace-cyan, #0bd3d3),
     0.1em 0.12em 0 color-mix(in srgb, var(--myspace-pink, #f890e7) 55%, transparent);
-}
-
-.heroMyspace .scrollCue {
-  font-family: var(--font-easter-myspace-body);
-  color: var(--myspace-lavender, #c4a1ff);
-  opacity: 0.85;
 }
 
 @media (max-width: 767px) {
@@ -291,15 +246,10 @@ html.intro-loading [data-intro="portrait"] {
   .pitch {
     max-width: 28rem;
   }
-
-  .scrollCue {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .track,
-  .scrollCue {
+  .track {
     animation: none;
   }
 
