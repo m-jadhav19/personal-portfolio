@@ -37,6 +37,9 @@ export async function transitionViaOverlay(
     window.scrollTo(0, 0);
 
     if (hash && hash !== "top") {
+      if (hash === "projects") {
+        window.dispatchEvent(new Event("projects:navigate"));
+      }
       const target = document.getElementById(hash);
       if (target) {
         const top = target.getBoundingClientRect().top + window.scrollY - 96;

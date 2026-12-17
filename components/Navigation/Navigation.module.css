@@ -11,6 +11,21 @@
   color: #ffffff;
   mix-blend-mode: difference;
   --header-sticker-h: clamp(38px, 3.4vw, 46px);
+  transition:
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease),
+    backdrop-filter var(--duration-fast) var(--ease),
+    mix-blend-mode 0s;
+}
+
+.headerDocked,
+.headerSolid {
+  mix-blend-mode: normal;
+  color: var(--text);
+  background-color: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
 }
 
 .headerSticker {

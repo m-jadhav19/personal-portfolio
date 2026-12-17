@@ -13,18 +13,35 @@ export type LoaderTiming = {
 };
 
 export function shouldPersistLoaderSeen() {
-  return process.env.NODE_ENV === "production";
+  return true;
+}
+
+function getSessionStorage() {
+  try {
+    return globalThis.sessionStorage ?? null;
+  } catch {
+    return null;
+  }
 }
 
 export function readLoaderSeen() {
-  if (!shouldPersistLoaderSeen()) return false;
-  if (typeof window === "undefined") return false;
-  return window.sessionStorage.getItem(LOADER_SEEN_KEY) === "true";
+  const storage = getSessionStorage();
+  if (!storage) return false;
+  try {
+    return storage.getItem(LOADER_SEEN_KEY) === "true";
+  } catch {
+    return false;
+  }
 }
 
 export function writeLoaderSeen() {
-  if (!shouldPersistLoaderSeen()) return;
-  window.sessionStorage.setItem(LOADER_SEEN_KEY, "true");
+  const storage = getSessionStorage();
+  if (!storage) return;
+  try {
+    storage.setItem(LOADER_SEEN_KEY, "true");
+  } catch {
+    // Private mode / blocked storage — skip persistence.
+  }
 }
 
 export function getLoaderTiming(
@@ -35,7 +52,7 @@ export function getLoaderTiming(
     return { intervalMs: 0, exitDelayMs: 0, exitDuration: 0 };
   }
 
-  // Repeat visits (and first visits after a prior session) skip the theater.
+  // Repeat visits in the same session skip the theater.
   if (hasSeenLoader) {
     return { intervalMs: 16, exitDelayMs: 0, exitDuration: 0.2 };
   }

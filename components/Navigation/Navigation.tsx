@@ -112,10 +112,15 @@ export function Navigation() {
 
   const headerClassName = [
     styles.header,
+    isResume ? styles.headerSolid : "",
     !isResume && stickerDocked ? styles.headerDocked : "",
   ]
     .filter(Boolean)
     .join(" ");
+
+  const desktopItems = isResume
+    ? navigation.filter((item) => item.id === "resume")
+    : navigation;
 
   return (
     <>
@@ -134,8 +139,25 @@ export function Navigation() {
           />
 
           <nav className={styles.desktopNav} aria-label="Primary">
-            {navigation.map((item, index) => {
-              const magnetic = magneticHandlers[index];
+            {isResume ? (
+              <NavItem
+                number="00"
+                label="Portfolio"
+                href="/"
+                isPageLink
+                isActive={false}
+                wrapRef={magneticHandlers[0]?.ref}
+                itemRef={setLinkRef(0)}
+                onNavigate={onNavigate}
+                onPageNavigate={onPageNavigate}
+                onMouseMove={magneticHandlers[0]?.onMouseMove ?? (() => undefined)}
+                onMouseLeave={magneticHandlers[0]?.onMouseLeave ?? (() => undefined)}
+              />
+            ) : null}
+
+            {desktopItems.map((item, index) => {
+              const magneticIndex = isResume ? index + 1 : index;
+              const magnetic = magneticHandlers[magneticIndex];
               const isPageLink = Boolean(item.href) || isResume;
               const href = item.href ?? (isResume ? `/#${item.id}` : `#${item.id}`);
               const isActive = item.href
@@ -151,7 +173,7 @@ export function Navigation() {
                   isPageLink={isPageLink}
                   isActive={isActive}
                   wrapRef={magnetic?.ref}
-                  itemRef={setLinkRef(index)}
+                  itemRef={setLinkRef(magneticIndex)}
                   onNavigate={onNavigate}
                   onPageNavigate={onPageNavigate}
                   onMouseMove={magnetic?.onMouseMove ?? (() => undefined)}

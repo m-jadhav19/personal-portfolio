@@ -1,3 +1,12 @@
+.projectsAnchor {
+  position: relative;
+  height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
 .featuredWork {
   position: relative;
   margin-bottom: clamp(4rem, 8vh, 7rem);
@@ -149,11 +158,13 @@
 .description {
   margin: 0;
   max-width: 34rem;
-  font-family: var(--font-display-sans);
+  font-family: var(--font-description);
   font-size: clamp(1rem, 1.2vw, 1.125rem);
-  font-weight: var(--font-bitcount-weight);
+  font-weight: 400;
   font-style: normal;
-  line-height: 1.5;
+  line-height: 1.55;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--muted);
 }
 

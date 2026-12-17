@@ -9,7 +9,8 @@ import {
   writeLoaderSeen,
 } from "./loaderState.ts";
 
-test("progress stays below completion until assets are ready", () => {  assert.equal(nextLoaderCount(86, false, 12), 90);
+test("progress stays below completion until assets are ready", () => {
+  assert.equal(nextLoaderCount(86, false, 12), 90);
   assert.equal(nextLoaderCount(90, false, 12), 90);
 });
 
@@ -33,9 +34,8 @@ test("reduced motion completes immediately", () => {
   });
 });
 
-test("loader seen state is not persisted outside production", () => {
-  assert.equal(shouldPersistLoaderSeen(), false);
-  assert.equal(readLoaderSeen(), false);
+test("loader seen state persists for the session", () => {
+  assert.equal(shouldPersistLoaderSeen(), true);
 
   const storage = new Map<string, string>();
   const originalSessionStorage = globalThis.sessionStorage;
@@ -50,8 +50,10 @@ test("loader seen state is not persisted outside production", () => {
     },
   });
 
+  assert.equal(readLoaderSeen(), false);
   writeLoaderSeen();
-  assert.equal(storage.size, 0);
+  assert.equal(readLoaderSeen(), true);
+  assert.equal(storage.size, 1);
 
   Object.defineProperty(globalThis, "sessionStorage", {
     configurable: true,

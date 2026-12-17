@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef } from "react";
 
 import { gsap } from "gsap";
@@ -52,8 +53,8 @@ export function Lab() {
         <p className={styles.label}>(Lab)</p>
         <h2 className={styles.heading}>Experiments</h2>
         <p className={styles.lede}>
-          Polished work lives above. This is where the unfinished, glitchy, and
-          generative ideas stay alive.
+          Visual sketches and live demos — unfinished on purpose, but meant to be
+          looked at.
         </p>
       </div>
 
@@ -80,21 +81,38 @@ export function Lab() {
 
       <div className={styles.experiments}>
         {portfolio.experiments.map((experiment, index) => {
-          const content = (
+          const media = experiment.imageSrc ? (
+            <div className={styles.experimentMedia}>
+              <Image
+                src={experiment.imageSrc}
+                alt=""
+                fill
+                sizes="(max-width: 900px) 100vw, 42vw"
+                className={styles.experimentImage}
+              />
+            </div>
+          ) : null;
+
+          const body = (
             <>
-              <p className={styles.experimentIndex}>
-                {String(index + 1).padStart(2, "0")}
-              </p>
-              <div className={styles.experimentBody}>
-                <h3 className={styles.experimentTitle}>{experiment.title}</h3>
-                <p className={styles.experimentStack}>
-                  {experiment.stack.join(" / ")}
+              {media}
+              <div className={styles.experimentCopy}>
+                <p className={styles.experimentIndex}>
+                  {String(index + 1).padStart(2, "0")}
                 </p>
-                <p className={styles.experimentBlurb}>{experiment.blurb}</p>
+                <div className={styles.experimentBody}>
+                  <h3 className={styles.experimentTitle}>{experiment.title}</h3>
+                  <p className={styles.experimentStack}>
+                    {experiment.stack.join(" / ")}
+                  </p>
+                  <p className={styles.experimentBlurb}>{experiment.blurb}</p>
+                </div>
+                {experiment.status ? (
+                  <p className={styles.experimentStatus}>
+                    {experiment.url ? "Demo" : experiment.status}
+                  </p>
+                ) : null}
               </div>
-              {experiment.status ? (
-                <p className={styles.experimentStatus}>{experiment.status}</p>
-              ) : null}
             </>
           );
 
@@ -109,7 +127,7 @@ export function Lab() {
                 data-lab-reveal
                 data-cursor="lab"
               >
-                {content}
+                {body}
               </a>
             );
           }
@@ -121,7 +139,7 @@ export function Lab() {
               data-lab-reveal
               data-cursor="lab"
             >
-              {content}
+              {body}
             </article>
           );
         })}

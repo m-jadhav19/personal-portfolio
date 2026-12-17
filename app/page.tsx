@@ -16,9 +16,9 @@ export default function HomePage() {
       <FeaturedWork />
       <About />
       <Capabilities />
+      <Lab />
       <Experience />
       <Metrics />
-      <Lab />
       <ContactFooter />
     </main>
   );

@@ -80,6 +80,7 @@ export type Experiment = {
   blurb: string;
   status?: string;
   url?: string;
+  imageSrc?: string;
 };
 
 export type Portfolio = {

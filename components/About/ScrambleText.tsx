@@ -17,21 +17,23 @@ export function ScrambleText({
   className,
   "data-featured-heading": dataFeaturedHeading,
 }: ScrambleTextProps) {
-  const ref = useRef<HTMLElement>(null);
+  const visualRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    const element = ref.current;
+    const element = visualRef.current;
     if (!element) return;
     return bindScrambleOnView(element, text);
   }, [text]);
 
   return (
     <Tag
-      ref={ref as never}
       className={className}
       {...(dataFeaturedHeading ? { "data-featured-heading": true } : {})}
     >
-      {text}
+      <span className="sr-only">{text}</span>
+      <span ref={visualRef} aria-hidden="true">
+        {text}
+      </span>
     </Tag>
   );
 }

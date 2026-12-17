@@ -81,10 +81,19 @@ function ProductionLoader() {
       return;
     }
 
+    // One theater pass per browser session.
+    if (readLoaderSeen()) {
+      hasCompleted.current = true;
+      hasSeenLoaderRef.current = true;
+      setIsHidden(true);
+      signalIntroComplete();
+      return;
+    }
+
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    const hasSeenLoader = readLoaderSeen();
+    const hasSeenLoader = false;
     const timing = getLoaderTiming(hasSeenLoader, prefersReducedMotion);
 
     hasSeenLoaderRef.current = hasSeenLoader;
@@ -108,10 +117,6 @@ function ProductionLoader() {
       return () => {
         cancelled = true;
       };
-    }
-
-    if (hasSeenLoader) {
-      setCount(92);
     }
 
     const markReady = () => {

@@ -10,24 +10,26 @@ import { DURATION, EASE_CSS } from "@/lib/motion";
 
 import styles from "./HeroMeta.module.css";
 
-function formatLocalTime(date: Date) {
+function formatLocalTime(date: Date, timeZone: string) {
   return date.toLocaleTimeString([], {
     hour: "2-digit",
     minute: "2-digit",
     second: "2-digit",
+    timeZone,
   });
 }
 
 export function HeroMeta() {
   const [time, setTime] = useState("");
   const metaRef = useRef<HTMLDivElement>(null);
+  const timeZone = portfolio.contact.timezone;
 
   useEffect(() => {
-    const update = () => setTime(formatLocalTime(new Date()));
+    const update = () => setTime(formatLocalTime(new Date(), timeZone));
     update();
     const interval = window.setInterval(update, 1000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [timeZone]);
 
   useEffect(() => {
     const meta = metaRef.current;

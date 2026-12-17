@@ -22,6 +22,10 @@ export async function smoothScrollTo(id: string) {
     return;
   }
 
+  if (id === "projects") {
+    window.dispatchEvent(new Event("projects:navigate"));
+  }
+
   const target = document.getElementById(id);
   if (!target) return;
 

@@ -353,9 +353,25 @@ function setupPinnedSequence(
       suppressEngage = false;
       pending = 0;
       holdTouch(true);
-      showInstant(fromBelow ? count - 1 : 0);
+      // Nav/hash jumps always open on chapter 01; only wheel/touch keep last-chapter entry.
+      showInstant(fromBelow && !programmaticNav ? count - 1 : 0);
       park();
     };
+
+    let programmaticNav = false;
+    let programmaticTimer = 0;
+
+    const onWorkReset = () => {
+      programmaticNav = true;
+      window.clearTimeout(programmaticTimer);
+      programmaticTimer = window.setTimeout(() => {
+        programmaticNav = false;
+        programmaticTimer = 0;
+      }, 1400);
+      showInstant(0);
+      if (engaged) park();
+    };
+    section.addEventListener("work:reset", onWorkReset);
 
     const armEngage = (top: number) => {
       if (!suppressEngage) return true;
@@ -586,6 +602,8 @@ function setupPinnedSequence(
     release = () => {
       finishGlide();
       window.clearTimeout(wheelIdleTimer);
+      window.clearTimeout(programmaticTimer);
+      section.removeEventListener("work:reset", onWorkReset);
       window.removeEventListener("wheel", onWheel, { capture: true });
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("touchstart", onTouchStart);

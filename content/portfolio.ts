@@ -68,78 +68,6 @@ export const portfolio: Portfolio = {
   projects: [
     {
       id: "1",
-      slug: "retro-cassette",
-      title: "Retro Cassette",
-      year: "2024",
-      role: "Design & Development",
-      status: "Completed",
-      description: "Spotify-powered cassette browser with motion-led discovery",
-      impact:
-        "Spotify playback experience with cassette-style browse and motion-led discovery",
-      contribution:
-        "Built the full React app end-to-end: Spotify auth and playback wiring, cassette-style browse/search flows, and motion states that keep discovery feeling physical instead of like a generic media player. Owned layout, interaction timing, and API error/empty states.",
-      imageSrc: projectThumbnailSrc("retro-cassette"),
-      url: "https://retro-cassette.vercel.app/",
-      tags: ["React", "Spotify API", "Framer Motion"],
-      technologies: ["React", "Spotify API", "Framer Motion"],
-      roles: ["Design", "Frontend", "Interaction"],
-    },
-    {
-      id: "2",
-      slug: "brutalist-ui",
-      title: "Brutalist UI",
-      year: "2024",
-      role: "Design & Development",
-      status: "Completed",
-      description: "Production-minded component library with Storybook coverage",
-      impact:
-        "Component system with 40+ documented primitives for reusable product UI",
-      contribution:
-        "Designed and engineered a Next.js + Tailwind component system with typed props, consistent spacing/type tokens, and Storybook stories for each primitive. Focused on reusable architecture (composition over one-offs) so the library works as a real UI kit, not a visual demo.",
-      imageSrc: projectThumbnailSrc("brutalist-ui"),
-      url: "https://brutalist-components.vercel.app/",
-      tags: ["Next.js", "Tailwind CSS", "Storybook"],
-      technologies: ["Next.js", "Tailwind CSS", "Storybook"],
-      roles: ["Design", "Frontend", "UI Engineering"],
-    },
-    {
-      id: "3",
-      slug: "ply-digital-workspace",
-      title: "Ply - Digital Workspace",
-      year: "2024",
-      role: "Design & Development",
-      status: "Completed",
-      description: "Canvas workspace with GSAP-driven spatial interaction",
-      impact:
-        "Interactive workspace built for fast drag, pan, and settle interactions",
-      contribution:
-        "Implemented a React + Canvas workspace where cards and surfaces respond to drag, inertia, and scroll-linked GSAP timelines. Tuned transform/compositing paths so motion stays smooth under load, and structured the UI so interaction logic stays separate from presentational components.",
-      imageSrc: projectThumbnailSrc("ply-digital-workspace"),
-      url: "https://ply-app-delta.vercel.app/",
-      tags: ["React", "GSAP", "Canvas"],
-      technologies: ["React", "GSAP", "Canvas"],
-      roles: ["Design", "Frontend", "Interaction"],
-    },
-    {
-      id: "4",
-      slug: "secret-player",
-      title: "Player Unknown",
-      year: "2025",
-      role: "Design & Development",
-      status: "Completed",
-      description: "Daily soccer guessing game with similarity-rank feedback",
-      impact:
-        "Guess-the-player game where each attempt returns a similarity rank until you hit #1",
-      contribution:
-        "Built a Next.js daily/session soccer puzzle with a searchable roster, similarity-rank feedback, optional nationality/position/club hints, and distinct solved vs conceded reveals. Wired GSAP motion around the radar brand moment and kept secret rotation so recent picks stay rare.",
-      imageSrc: projectThumbnailSrc("secret-player"),
-      url: "https://secret-player.vercel.app/",
-      tags: ["Next.js", "GSAP", "PGlite"],
-      technologies: ["Next.js", "GSAP", "PGlite"],
-      roles: ["Design", "Frontend", "Product"],
-    },
-    {
-      id: "5",
       slug: "auratry-virtual-try-on",
       title: "AuraTry - Virtual Try On",
       year: "2024",
@@ -157,7 +85,7 @@ export const portfolio: Portfolio = {
       roles: ["Frontend", "3D", "Interaction"],
     },
     {
-      id: "6",
+      id: "2",
       slug: "ditherboy",
       title: "DitherBoy",
       year: "2024",
@@ -173,6 +101,78 @@ export const portfolio: Portfolio = {
       tags: ["GLSL", "Three.js", "Next.js"],
       technologies: ["GLSL", "Three.js", "Next.js"],
       roles: ["Frontend", "Shaders", "Creative Coding"],
+    },
+    {
+      id: "3",
+      slug: "retro-cassette",
+      title: "Retro Cassette",
+      year: "2024",
+      role: "Design & Development",
+      status: "Completed",
+      description: "Spotify-powered cassette browser with motion-led discovery",
+      impact:
+        "Spotify playback experience with cassette-style browse and motion-led discovery",
+      contribution:
+        "Built the full React app end-to-end: Spotify auth and playback wiring, cassette-style browse/search flows, and motion states that keep discovery feeling physical instead of like a generic media player. Owned layout, interaction timing, and API error/empty states.",
+      imageSrc: projectThumbnailSrc("retro-cassette"),
+      url: "https://retro-cassette.vercel.app/",
+      tags: ["React", "Spotify API", "Framer Motion"],
+      technologies: ["React", "Spotify API", "Framer Motion"],
+      roles: ["Design", "Frontend", "Interaction"],
+    },
+    {
+      id: "4",
+      slug: "ply-digital-workspace",
+      title: "Ply - Digital Workspace",
+      year: "2024",
+      role: "Design & Development",
+      status: "Completed",
+      description: "Canvas workspace with GSAP-driven spatial interaction",
+      impact:
+        "Interactive workspace built for fast drag, pan, and settle interactions",
+      contribution:
+        "Implemented a React + Canvas workspace where cards and surfaces respond to drag, inertia, and scroll-linked GSAP timelines. Tuned transform/compositing paths so motion stays smooth under load, and structured the UI so interaction logic stays separate from presentational components.",
+      imageSrc: projectThumbnailSrc("ply-digital-workspace"),
+      url: "https://ply-app-delta.vercel.app/",
+      tags: ["React", "GSAP", "Canvas"],
+      technologies: ["React", "GSAP", "Canvas"],
+      roles: ["Design", "Frontend", "Interaction"],
+    },
+    {
+      id: "5",
+      slug: "brutalist-ui",
+      title: "Brutalist UI",
+      year: "2024",
+      role: "Design & Development",
+      status: "Completed",
+      description: "Production-minded component library with Storybook coverage",
+      impact:
+        "Component system with 40+ documented primitives for reusable product UI",
+      contribution:
+        "Designed and engineered a Next.js + Tailwind component system with typed props, consistent spacing/type tokens, and Storybook stories for each primitive. Focused on reusable architecture (composition over one-offs) so the library works as a real UI kit, not a visual demo.",
+      imageSrc: projectThumbnailSrc("brutalist-ui"),
+      url: "https://brutalist-components.vercel.app/",
+      tags: ["Next.js", "Tailwind CSS", "Storybook"],
+      technologies: ["Next.js", "Tailwind CSS", "Storybook"],
+      roles: ["Design", "Frontend", "UI Engineering"],
+    },
+    {
+      id: "6",
+      slug: "secret-player",
+      title: "Player Unknown",
+      year: "2025",
+      role: "Design & Development",
+      status: "Completed",
+      description: "Daily soccer guessing game with similarity-rank feedback",
+      impact:
+        "Guess-the-player game where each attempt returns a similarity rank until you hit #1",
+      contribution:
+        "Built a Next.js daily/session soccer puzzle with a searchable roster, similarity-rank feedback, optional nationality/position/club hints, and distinct solved vs conceded reveals. Wired GSAP motion around the radar brand moment and kept secret rotation so recent picks stay rare.",
+      imageSrc: projectThumbnailSrc("secret-player"),
+      url: "https://secret-player.vercel.app/",
+      tags: ["Next.js", "GSAP", "PGlite"],
+      technologies: ["Next.js", "GSAP", "PGlite"],
+      roles: ["Design", "Frontend", "Product"],
     },
     {
       id: "7",
@@ -291,9 +291,7 @@ export const portfolio: Portfolio = {
   },
   metrics: [
     { value: "03+", label: "Years", sublabel: "Professional experience" },
-    { value: "07", label: "Selected", sublabel: "Projects" },
-    { value: "∞", label: "Experiments", sublabel: "" },
-    { value: "01", label: "Very", sublabel: "Curious developer" },
+    { value: "08", label: "Projects", sublabel: "Shipped & selected" },
   ],
   featuredSkills: [
     { name: "React", icon: "CodeBracketIcon", color: "pastelCyan" },
@@ -343,51 +341,42 @@ export const portfolio: Portfolio = {
   experiments: [
     {
       id: "1",
+      title: "Shader Sketches",
+      stack: ["GLSL", "Three.js"],
+      blurb:
+        "Live dither pipelines and fragment-shader notebooks for noise, falloff, and texture synthesis",
+      status: "Active",
+      url: "https://dithered-editor.vercel.app/",
+      imageSrc: projectThumbnailSrc("ditherboy"),
+    },
+    {
+      id: "2",
+      title: "Landmark AR Overlays",
+      stack: ["Three.js", "MediaPipe"],
+      blurb:
+        "Realtime face-locked 3D accessories driven by browser landmarks — no native app",
+      status: "Active",
+      url: "https://virtual-try-on-lac.vercel.app/",
+      imageSrc: projectThumbnailSrc("auratry-virtual-try-on"),
+    },
+    {
+      id: "3",
+      title: "Spatial Portfolio Scene",
+      stack: ["Three.js", "R3F", "GSAP"],
+      blurb:
+        "Camera-path experiments for browsing projects as nodes in a navigable 3D scene",
+      status: "Active",
+      url: "https://3d-portfolio-zeta-ten.vercel.app/",
+      imageSrc: projectThumbnailSrc("3d-portfolio-website"),
+    },
+    {
+      id: "4",
       title: "Image Distortion System",
       stack: ["WebGL", "Canvas", "GLSL"],
       blurb:
         "Reusable GLSL pass for RGB split, displacement, and scanline — tuned for short hover bursts",
-      status: "Active",
-    },
-    {
-      id: "2",
-      title: "Datamoshing Studies",
-      stack: ["Canvas", "Pixel sorting"],
-      blurb:
-        "Frame-delta and compression-artifact techniques treated as controllable visual parameters",
       status: "Exploring",
-    },
-    {
-      id: "3",
-      title: "Pixel Sorting",
-      stack: ["Canvas", "Image processing"],
-      blurb:
-        "Luminance / channel sort kernels for generative stills and transition frames",
-      status: "Exploring",
-    },
-    {
-      id: "4",
-      title: "Shader Sketches",
-      stack: ["GLSL", "Three.js"],
-      blurb:
-        "Fragment-shader notebooks for noise, light falloff, and texture synthesis",
-      status: "Active",
-    },
-    {
-      id: "5",
-      title: "Generative Typography",
-      stack: ["Canvas", "GSAP"],
-      blurb:
-        "Procedural scramble / warp / settle cycles on display type for section intros",
-      status: "Exploring",
-    },
-    {
-      id: "6",
-      title: "Three.js Experiments",
-      stack: ["Three.js", "R3F"],
-      blurb:
-        "Small R3F scenes testing camera paths, instancing, and interaction picking",
-      status: "Active",
+      imageSrc: projectThumbnailSrc("ply-digital-workspace"),
     },
   ],
   resume: {

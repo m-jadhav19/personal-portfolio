@@ -134,11 +134,80 @@
   transform-origin: 50% 58%;
 }
 
+.identity {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.identityRole {
+  display: block;
+}
+
 .footer {
   position: relative;
   z-index: 3;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1rem, 2vh, 1.5rem);
   padding-inline: var(--grid-padding-inline);
   padding-bottom: clamp(1.25rem, 2.5vh, 2rem);
+}
+
+.intro {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-16) var(--space-24);
+  max-width: 42rem;
+}
+
+.pitch {
+  margin: 0;
+  max-width: 34rem;
+  font-family: var(--font-description);
+  font-size: clamp(0.95rem, 1.35vw, 1.125rem);
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--foreground);
+}
+
+.viewWork {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.7rem 1.15rem;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 70%, transparent);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    border-color var(--duration-fast) var(--ease),
+    color var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
+}
+
+.viewWork:hover,
+.viewWork:focus-visible {
+  border-color: var(--cobalt-light);
+  color: var(--cobalt-light);
+  outline: none;
 }
 
 .scrollCue {
@@ -211,6 +280,16 @@ html.intro-loading [data-intro="portrait"] {
   .marqueeRow {
     width: 210%;
     margin-left: -55%;
+  }
+
+  .intro {
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: none;
+  }
+
+  .pitch {
+    max-width: 28rem;
   }
 
   .scrollCue {

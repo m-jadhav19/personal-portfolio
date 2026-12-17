@@ -9,7 +9,8 @@ html[data-mode="default"] {
   --muted: #8fa9b8;
 
   --cobalt: #2457ff;
-  --cobalt-light: #416dff;
+  /* AA-readable accent on --bg (favicon / small UI text) */
+  --cobalt-light: #3b6fff;
 
   /* Dimensional FX — reserved for VICE / intentional glitch; not DEFAULT marquee */
   --fx-cyan: #16d7d4;
@@ -23,7 +24,7 @@ html[data-mode="default"] {
   /* Migration aliases */
   --background: var(--bg);
   --foreground: var(--text);
-  --accent: var(--cobalt);
+  --accent: var(--cobalt-light);
   --success: #22c55e;
 
   --border: rgba(200, 218, 255, 0.12);
@@ -73,11 +74,15 @@ html[data-mode="default"] {
   --bar-overlay-b: var(--background);
   --bar-overlay-c: var(--accent);
 
-  /* Footer contrast */
+  /* Footer contrast — large display can stay dark; body/small uses ink */
   --footer-background: var(--cobalt);
   --footer-foreground: #0e1111;
-  --footer-muted: #f5f4f0;
+  --footer-ink: #f4f4f0;
+  --footer-muted: #e8eef8;
   --footer-border: rgba(10, 20, 40, 0.12);
+
+  /* Small accent text on dark surfaces — meets 4.5:1 on --bg */
+  --accent-text: var(--cobalt-light);
 }
 
 /* ─── VICE named palette ─────────────────────────────────────────────────── */

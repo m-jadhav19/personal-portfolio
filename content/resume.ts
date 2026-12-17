@@ -10,7 +10,7 @@ export const resumeDocument = {
   /** Served from public/Mandar_Jadhav_Resume.pdf */
   pdfPath: "/Mandar_Jadhav_Resume.pdf",
   summary:
-    "Frontend Developer specializing in building modern, responsive web applications and IoT solutions.",
+    "Frontend Engineer specializing in building modern, responsive web applications and IoT solutions.",
   highlights: [
     {
       title: "Cross-Framework Development",
@@ -57,7 +57,7 @@ export const resumeDocument = {
   ],
   experience: [
     {
-      role: "Frontend Developer",
+      role: "Frontend Engineer",
       dates: "January 2025 — Present",
       company: "ShipDelight Logistics Technologies",
       location: "Mumbai, India",
@@ -126,7 +126,7 @@ export const resumeDocument = {
     },
     {
       title: "Retro Cassette",
-      year: "2023",
+      year: "2024",
       stack: "React, Spotify API, Framer Motion",
       items: [
         {

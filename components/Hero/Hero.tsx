@@ -8,8 +8,10 @@ import { useEffect, useRef } from "react";
 import { HERO_COMPLETE_EVENT, playHeroIntro } from "@/animations/hero";
 import { bindMarqueeParallax } from "@/animations/marquee";
 import { INTRO_COMPLETE_EVENT } from "@/animations/navigation";
+import { Magnetic } from "@/components/Cursor/Magnetic";
 import { useMyspaceTheme } from "@/components/EasterEggs/MyspaceThemeProvider";
 import { portfolio } from "@/content/portfolio";
+import { useSmoothScroll } from "@/hooks/useSmoothScroll";
 
 import { HeroMarquee } from "./HeroMarquee";
 import { HeroMeta } from "./HeroMeta";
@@ -20,6 +22,7 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 export function Hero() {
   const { isMyspace } = useMyspaceTheme();
+  const scrollToSection = useSmoothScroll();
   const lineOneRef = useRef<HTMLDivElement>(null);
   const lineTwoRef = useRef<HTMLDivElement>(null);
   const lineThreeRef = useRef<HTMLDivElement>(null);
@@ -119,6 +122,13 @@ export function Hero() {
       ref={heroRef}
       className={`${styles.hero} ${isMyspace ? styles.heroMyspace : ""}`}
     >
+      <h1 className={styles.identity}>
+        {portfolio.headerTaglineTwo}
+        <span className={styles.identityRole}>
+          {portfolio.headerTaglineThree}
+        </span>
+      </h1>
+
       <div className={styles.stage}>
         <HeroMarquee
           lines={marqueeLines}
@@ -134,6 +144,19 @@ export function Hero() {
       </div>
 
       <div className={styles.footer}>
+        <div className={styles.intro}>
+          <p className={styles.pitch}>{portfolio.hero.pitch}</p>
+          <Magnetic strength={0.16}>
+            <button
+              type="button"
+              className={styles.viewWork}
+              data-cursor="button"
+              onClick={() => scrollToSection("projects")}
+            >
+              View work
+            </button>
+          </Magnetic>
+        </div>
         <HeroMeta />
       </div>
       <span ref={cueRef} className={styles.scrollCue}>

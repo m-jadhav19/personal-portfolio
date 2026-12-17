@@ -42,11 +42,11 @@
   font-family: var(--font-description);
   font-size: 0.95rem;
   line-height: 1.5;
-  color: color-mix(in srgb, var(--footer-foreground) 70%, transparent);
+  color: color-mix(in srgb, var(--footer-ink) 82%, transparent);
 }
 
 .resumeNote a {
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
@@ -87,7 +87,7 @@
   font-weight: var(--font-bitcount-weight);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
 }
 
 .availability span {
@@ -129,7 +129,7 @@
   padding-bottom: var(--space-8);
   border-bottom: 1px solid currentColor;
   font-size: clamp(1.2rem, 2.6vw, 2.5rem);
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   transition: border-color var(--duration-fast) var(--ease);
 }
 
@@ -154,6 +154,7 @@
   gap: var(--space-40);
   padding-top: var(--space-40);
   border-top: 1px solid var(--footer-border);
+  color: var(--footer-ink);
 }
 
 .details > div,
@@ -176,7 +177,7 @@
 }
 
 .phone {
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   transition: color var(--duration-fast) var(--ease);
 }
 
@@ -196,7 +197,7 @@
   align-items: center;
   gap: var(--space-8);
   font-size: clamp(1rem, 1.35vw, 1.25rem);
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   transition: color var(--duration-fast) var(--ease);
 }
 
@@ -231,7 +232,7 @@
 }
 
 .bottom a {
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   transition: color var(--duration-fast) var(--ease);
 }
 
@@ -243,7 +244,7 @@
 }
 
 .hud {
-  color: var(--footer-foreground);
+  color: var(--footer-ink);
   font-variant-numeric: tabular-nums;
 }
 

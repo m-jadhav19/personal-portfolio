@@ -167,10 +167,17 @@ export function FeaturedWork() {
       },
     });
 
+    const onNavigate = () => {
+      setActiveIndex(0);
+      section.dispatchEvent(new CustomEvent("work:reset", { bubbles: false }));
+    };
+    window.addEventListener("projects:navigate", onNavigate);
+
     const refreshTimeout = window.setTimeout(() => ScrollTrigger.refresh(), 100);
 
     return () => {
       window.clearTimeout(refreshTimeout);
+      window.removeEventListener("projects:navigate", onNavigate);
       cleanup();
     };
   }, []);
@@ -212,7 +219,9 @@ export function FeaturedWork() {
 
   return (
     <>
-      <section id="projects" ref={sectionRef} className={styles.featuredWork}>
+      {/* Anchor sits outside the pinned track so hash/nav lands on chapter 01 */}
+      <div id="projects" className={styles.projectsAnchor} aria-hidden="true" />
+      <section ref={sectionRef} className={styles.featuredWork} aria-label="Projects">
         <div className={styles.track} data-work-track>
           <div className={styles.stage} data-work-stage>
             <div className={styles.stageTop}>
