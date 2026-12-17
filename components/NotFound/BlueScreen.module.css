@@ -54,14 +54,6 @@
   color: var(--accent);
 }
 
-.dot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background: var(--accent);
-  flex-shrink: 0;
-}
-
 .stage {
   display: flex;
   flex-direction: column;

@@ -94,7 +94,6 @@ export function BlueScreen() {
           Page not found
         </p>
         <p className={styles.status}>
-          <span className={styles.dot} aria-hidden="true" />
           Route locked
         </p>
       </header>

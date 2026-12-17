@@ -26,14 +26,6 @@
   gap: 0.4em;
 }
 
-.statusDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 999px;
-  background-color: var(--success);
-  flex-shrink: 0;
-}
-
 .stack {
   margin: 0;
   font-family: var(--font-mono);
@@ -49,11 +41,6 @@ html.intro-loading [data-intro="meta-item"] {
 html[data-easter-egg="myspace"] .meta {
   font-family: var(--font-easter-myspace-body);
   color: var(--myspace-lavender, #c4a1ff);
-}
-
-html[data-easter-egg="myspace"] .statusDot {
-  background-color: var(--myspace-cyan, #0bd3d3);
-  box-shadow: 0 0 8px var(--myspace-cyan, #0bd3d3);
 }
 
 @media (max-width: 767px) {

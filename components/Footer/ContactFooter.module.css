@@ -90,14 +90,6 @@
   color: var(--footer-ink);
 }
 
-.availability span {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
-  background: var(--success);
-  box-shadow: 0 0 0.8rem rgba(34, 197, 94, 0.6);
-}
-
 .main {
   display: flex;
   flex-direction: column;

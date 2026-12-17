@@ -67,7 +67,6 @@ export function HeroMeta() {
 
         {portfolio.hero.availability ? (
           <span className={styles.status}>
-            <span className={styles.statusDot} aria-hidden="true" />
             Open to work
           </span>
         ) : null}

@@ -57,7 +57,6 @@ export function NavItem({
           onNavigate(href.replace(/^#/, ""));
         }}
       >
-        <span className={styles.activeDot} aria-hidden="true" />
         <span className={styles.navNumber}>{number}</span>
         <span className={styles.navLabel}>{label}</span>
       </a>

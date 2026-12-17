@@ -218,23 +218,8 @@
   font-family: inherit;
 }
 
-.activeDot {
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background-color: var(--success);
-  flex-shrink: 0;
-  align-self: center;
-  opacity: 0;
-  transform: scale(0);
-  transition:
-    opacity var(--duration-fast) var(--ease),
-    transform var(--duration-fast) var(--ease);
-}
-
-.navItemActive .activeDot {
-  opacity: 1;
-  transform: scale(1);
+.navItemActive::after {
+  transform: scaleX(1);
 }
 
 .mobileControls {

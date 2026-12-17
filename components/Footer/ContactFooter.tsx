@@ -19,7 +19,6 @@ export function ContactFooter() {
         <div className={styles.top}>
           <p className={styles.eyebrow}>(05) Contact</p>
           <p className={styles.availability}>
-            <span aria-hidden="true" />
             {hero.availability ? "Available for work" : "Currently booked"}
           </p>
         </div>
