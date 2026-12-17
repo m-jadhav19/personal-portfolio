@@ -8,17 +8,10 @@ import {
   type KeyboardEvent,
   type PointerEvent,
 } from "react";
-import { flushSync } from "react-dom";
 
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import {
-  isBarOverlayAnimating,
-  playBarCover,
-  playBarReveal,
-  prefersReducedBarMotion,
-} from "@/animations/barOverlay";
 import { Magnetic } from "@/components/Cursor/Magnetic";
 import { PixelIcon } from "@/components/PixelIcon";
 import { portfolio } from "@/content/portfolio";
@@ -29,43 +22,10 @@ import {
   unlockPageScroll,
 } from "@/lib/scrollLock";
 
-import { AllProjectsCatalog } from "./AllProjectsCatalog";
 import { ProjectDetail } from "./ProjectDetail";
 import { ProjectMedia } from "./ProjectMedia";
-import {
-  carouselOffset,
-  dialTurnDegrees,
-  selectFeaturedProjects,
-  wrapIndex,
-} from "./projectMotion";
+import { carouselOffset, wrapIndex } from "./projectMotion";
 import styles from "./FeaturedWork.module.css";
-
-function nextFrame() {
-  return new Promise<void>((resolve) => {
-    requestAnimationFrame(() => resolve());
-  });
-}
-
-const DIAL_CENTER = 36;
-const DIAL_RADIUS = 27;
-const DIAL_CIRCUMFERENCE = 2 * Math.PI * DIAL_RADIUS;
-
-function dialOffset(turn: number) {
-  return DIAL_CIRCUMFERENCE * (1 - turn / 360);
-}
-
-function dialNotch(index: number, count: number, active: boolean) {
-  const degrees = -90 + dialTurnDegrees(index, count);
-  const radians = (degrees * Math.PI) / 180;
-  const outer = DIAL_RADIUS;
-  const inner = outer - (active ? 8 : 5);
-  return {
-    x1: DIAL_CENTER + Math.cos(radians) * inner,
-    y1: DIAL_CENTER + Math.sin(radians) * inner,
-    x2: DIAL_CENTER + Math.cos(radians) * outer,
-    y2: DIAL_CENTER + Math.sin(radians) * outer,
-  };
-}
 
 function chapterMeta(project: Project) {
   const stack = project.technologies ?? project.tags;
@@ -95,10 +55,8 @@ function slidePose(offset: number, compact: boolean) {
 
 export function FeaturedWork() {
   const sectionRef = useRef<HTMLElement>(null);
-  const allProjects = portfolio.projects;
-  const projects = selectFeaturedProjects(allProjects);
+  const projects = portfolio.projects;
   const total = String(projects.length).padStart(2, "0");
-  const hasMoreProjects = allProjects.length > projects.length;
 
   const [activeIndex, setActiveIndex] = useState(0);
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
@@ -113,77 +71,7 @@ export function FeaturedWork() {
   );
   const goPrev = useCallback(() => setActiveIndex((i) => wrapIndex(i - 1, count)), [count]);
   const goNext = useCallback(() => setActiveIndex((i) => wrapIndex(i + 1, count)), [count]);
-  const dialArcRef = useRef<SVGCircleElement>(null);
-  const dialNeedleRef = useRef<SVGGElement>(null);
-  const dialTurnRef = useRef({ turn: dialTurnDegrees(0, projects.length) });
-  const [isCatalogMounted, setIsCatalogMounted] = useState(false);
-  const [isCatalogReady, setIsCatalogReady] = useState(false);
   const [detailProject, setDetailProject] = useState<Project | null>(null);
-  const isTransitioningRef = useRef(false);
-
-  const openCatalog = useCallback(async () => {
-    if (isTransitioningRef.current || isBarOverlayAnimating()) return;
-
-    isTransitioningRef.current = true;
-    setIsCatalogMounted(true);
-    setIsCatalogReady(false);
-    lockPageScroll();
-
-    try {
-      if (prefersReducedBarMotion()) {
-        setIsCatalogReady(true);
-        return;
-      }
-
-      await playBarCover();
-      flushSync(() => {
-        setIsCatalogMounted(true);
-        setIsCatalogReady(true);
-      });
-      await nextFrame();
-      await playBarReveal();
-    } catch {
-      setIsCatalogMounted(false);
-      setIsCatalogReady(false);
-      unlockPageScroll();
-      ScrollTrigger.refresh();
-    } finally {
-      isTransitioningRef.current = false;
-    }
-  }, []);
-
-  const closeCatalog = useCallback(async () => {
-    if (isTransitioningRef.current || isBarOverlayAnimating()) return;
-
-    isTransitioningRef.current = true;
-
-    try {
-      if (prefersReducedBarMotion()) {
-        setIsCatalogReady(false);
-        setIsCatalogMounted(false);
-        unlockPageScroll();
-        ScrollTrigger.refresh();
-        return;
-      }
-
-      await playBarCover();
-      flushSync(() => {
-        setIsCatalogReady(false);
-        setIsCatalogMounted(false);
-      });
-      unlockPageScroll();
-      ScrollTrigger.refresh();
-      await nextFrame();
-      await playBarReveal();
-    } catch {
-      setIsCatalogReady(false);
-      setIsCatalogMounted(false);
-      unlockPageScroll();
-      ScrollTrigger.refresh();
-    } finally {
-      isTransitioningRef.current = false;
-    }
-  }, []);
 
   const openDetail = useCallback((project: Project) => {
     setDetailProject(project);
@@ -192,11 +80,9 @@ export function FeaturedWork() {
 
   const closeDetail = useCallback(() => {
     setDetailProject(null);
-    if (!isCatalogMounted) {
-      unlockPageScroll();
-      ScrollTrigger.refresh();
-    }
-  }, [isCatalogMounted]);
+    unlockPageScroll();
+    ScrollTrigger.refresh();
+  }, []);
 
   // Back to the first project when the nav jumps to this section.
   useEffect(() => {
@@ -281,35 +167,6 @@ export function FeaturedWork() {
     };
   }, []);
 
-  useEffect(() => {
-    const arc = dialArcRef.current;
-    const needle = dialNeedleRef.current;
-    if (!arc || !needle) return;
-
-    const state = dialTurnRef.current;
-    const apply = () => {
-      arc.style.strokeDashoffset = String(dialOffset(state.turn));
-      needle.style.transform = `rotate(${state.turn}deg)`;
-    };
-
-    const tween = gsap.to(state, {
-      turn: dialTurnDegrees(activeIndex, projects.length),
-      duration: 0.75,
-      ease: "power3.out",
-      easeReverse: "power3.in",
-      overwrite: true,
-      onUpdate: apply,
-    } as gsap.TweenVars);
-
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      tween.progress(1);
-    }
-
-    return () => {
-      tween.kill();
-    };
-  }, [activeIndex, projects.length]);
-
   return (
     <>
       {/* Anchor sits outside the pinned track so hash/nav lands on chapter 01 */}
@@ -318,46 +175,6 @@ export function FeaturedWork() {
         <div className={styles.stage}>
           <div className={styles.stageTop}>
             <p className={styles.label}>Projects</p>
-            <div className={styles.dial} aria-hidden="true">
-              <svg className={styles.dialFace} viewBox="0 0 72 72">
-                <circle className={styles.dialPlate} cx="36" cy="36" r="33" />
-                <circle className={styles.dialRing} cx="36" cy="36" r={DIAL_RADIUS} />
-                <circle
-                  ref={dialArcRef}
-                  className={styles.dialArc}
-                  cx="36"
-                  cy="36"
-                  r={DIAL_RADIUS}
-                  style={{
-                    strokeDasharray: DIAL_CIRCUMFERENCE,
-                    strokeDashoffset: dialOffset(dialTurnDegrees(0, projects.length)),
-                  }}
-                  transform="rotate(-90 36 36)"
-                />
-                {projects.map((project, index) => {
-                  const notch = dialNotch(index, projects.length, index === activeIndex);
-                  return (
-                    <line
-                      key={project.id}
-                      className={styles.dialNotch}
-                      data-current={index === activeIndex ? "" : undefined}
-                      x1={notch.x1}
-                      y1={notch.y1}
-                      x2={notch.x2}
-                      y2={notch.y2}
-                    />
-                  );
-                })}
-                <g
-                  ref={dialNeedleRef}
-                  className={styles.dialNeedle}
-                  style={{ transform: `rotate(${dialTurnDegrees(0, projects.length)}deg)` }}
-                >
-                  <line x1="36" y1="34" x2="36" y2="14" />
-                  <circle cx="36" cy="36" r="2.4" />
-                </g>
-              </svg>
-            </div>
             <p className={styles.counter}>
               <span>{String(activeIndex + 1).padStart(2, "0")}</span>
               <span className={styles.counterDivider} aria-hidden="true">
@@ -490,33 +307,7 @@ export function FeaturedWork() {
           </div>
         </div>
 
-        {hasMoreProjects ? (
-          <div className={styles.showMoreWrap} data-show-more>
-            <Magnetic strength={0.16}>
-              <button
-                type="button"
-                className={`${styles.showMoreBtn} pi-host`}
-                data-cursor="button"
-                onClick={() => void openCatalog()}
-              >
-                <PixelIcon name="layout-grid" />
-                <span>Show all projects</span>
-                <span className={styles.showMoreCount}>
-                  {String(allProjects.length).padStart(2, "0")}
-                </span>
-              </button>
-            </Magnetic>
-          </div>
-        ) : null}
       </section>
-
-      <AllProjectsCatalog
-        projects={allProjects}
-        isOpen={isCatalogMounted}
-        isReady={isCatalogReady}
-        onClose={() => void closeCatalog()}
-        onOpenDetail={openDetail}
-      />
 
       <ProjectDetail
         project={detailProject}
