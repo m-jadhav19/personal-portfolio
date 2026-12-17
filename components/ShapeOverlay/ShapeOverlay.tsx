@@ -7,6 +7,7 @@ import {
   createShapeOverlayController,
   registerShapeOverlay,
 } from "@/animations/shapeOverlay";
+import { readLoaderSeen } from "@/components/Loader/loaderState";
 
 import styles from "./ShapeOverlay.module.css";
 
@@ -21,11 +22,13 @@ export function ShapeOverlay() {
 
     if (paths.length === 0) return;
 
-    // Home cold load stays covered for the loader wipe. Resume (and any
-    // remount after intro) must start open so cover→navigate→reveal works.
+    // Home cold load stays covered for the loader wipe. Resume, post-intro,
+    // and same-session revisits must start open so we don't paint a stuck
+    // cobalt sheet (Loader skips theater when already seen).
     const introComplete =
       document.documentElement.dataset.intro === "complete";
-    const startRevealed = pathname !== "/" || introComplete;
+    const startRevealed =
+      pathname !== "/" || introComplete || readLoaderSeen();
 
     const controller = createShapeOverlayController(paths, { startRevealed });
     registerShapeOverlay(controller);

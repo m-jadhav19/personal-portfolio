@@ -21,6 +21,7 @@ import {
   pickThemeLoaderMessage,
   type ThemeTransitionDirection,
 } from "./themeLoaderMessages";
+import { startThemeTransitionExit } from "./themeTransitionExit";
 import styles from "./Loader.module.css";
 
 const MIN_VISIBLE_MS = 700;
@@ -72,7 +73,6 @@ export function ThemeTransitionLoader({
   const [isExiting, setIsExiting] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const mountedAtRef = useRef(Date.now());
-  const midpointHandledRef = useRef(false);
   const completedRef = useRef(false);
 
   useEffect(() => {
@@ -120,35 +120,23 @@ export function ThemeTransitionLoader({
   }, [count, isExiting]);
 
   useEffect(() => {
-    if (!isExiting || midpointHandledRef.current) return;
-    midpointHandledRef.current = true;
+    if (!isExiting) return;
 
-    if (prefersReducedShapeMotion()) {
-      void Promise.resolve(onMidpoint()).then(() => {
-        completedRef.current = true;
-        unlockScroll();
-        onComplete();
-      });
-      return;
-    }
-
-    let cancelled = false;
     setIsFading(true);
 
-    void (async () => {
-      await onMidpoint();
-      if (cancelled) return;
-      setOverlayTheme(direction === "enter-myspace" ? "myspace" : "loader");
-      await playLoaderReveal();
-      if (cancelled) return;
-      completedRef.current = true;
-      unlockScroll();
-      onComplete();
-    })();
-
-    return () => {
-      cancelled = true;
-    };
+    return startThemeTransitionExit({
+      prefersReducedMotion: prefersReducedShapeMotion(),
+      onMidpoint,
+      setTheme: () => {
+        setOverlayTheme(direction === "enter-myspace" ? "myspace" : "loader");
+      },
+      playReveal: playLoaderReveal,
+      unlockScroll: () => {
+        completedRef.current = true;
+        unlockScroll();
+      },
+      onComplete,
+    });
   }, [direction, isExiting, onComplete, onMidpoint]);
 
   const countColor = isVice ? viceCityLoaderCountColor(count) : loaderCountColor(count);

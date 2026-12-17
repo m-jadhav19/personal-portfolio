@@ -137,7 +137,9 @@ export function ContactFooter() {
 
       <div className={styles.bottom}>
         <p>
-          © {new Date().getFullYear()} {portfolio.name} Jadhav
+          <span suppressHydrationWarning>
+            © {new Date().getFullYear()} {portfolio.name} Jadhav
+          </span>
         </p>
         <p className={styles.credit}>
           <span>{contact.credit}</span>

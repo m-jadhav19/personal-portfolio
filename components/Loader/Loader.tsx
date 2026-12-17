@@ -78,6 +78,8 @@ function ProductionLoader() {
     if (document.documentElement.dataset.intro === "complete") {
       hasCompleted.current = true;
       setIsHidden(true);
+      // ShapeOverlay may have mounted covered before intro was marked complete.
+      void playLoaderReveal();
       return;
     }
 
@@ -87,6 +89,8 @@ function ProductionLoader() {
       hasSeenLoaderRef.current = true;
       setIsHidden(true);
       signalIntroComplete();
+      // Skip theater still needs the overlay open — otherwise home stays cobalt.
+      void playLoaderReveal();
       return;
     }
 

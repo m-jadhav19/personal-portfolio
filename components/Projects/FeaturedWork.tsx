@@ -215,7 +215,10 @@ export function FeaturedWork() {
                     data-active={isActive ? "" : undefined}
                     onClick={isActive ? undefined : () => goTo(index)}
                   >
-                    <div className={styles.slideInner} inert={!isActive}>
+                    <div
+                      className={styles.slideInner}
+                      {...(!isActive ? { inert: true } : {})}
+                    >
                       <ProjectMedia project={project} priority={index === 0}>
                         <Magnetic className={styles.liveSlot} strength={0.16}>
                           <a

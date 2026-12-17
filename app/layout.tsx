@@ -67,6 +67,9 @@ export default function RootLayout({
       className={`theme-dark ${orbitron.variable} ${shareTechMono.variable} ${openSans.variable} ${monoton.variable} ${syncopate.variable}`}
       data-theme="dark"
       data-mode="default"
+      // Client code mutates documentElement (mode, intro, overlay, lenis).
+      // Extensions may also touch <html> before hydrate — suppress the root warning.
+      suppressHydrationWarning
     >
       <body className={shareTechMono.className} suppressHydrationWarning>
         <Providers>{children}</Providers>
