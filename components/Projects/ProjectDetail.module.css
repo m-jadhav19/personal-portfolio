@@ -143,3 +143,19 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Pixel icons */
+.close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid var(--border);
+  color: var(--foreground);
+}
+
+.close:hover,
+.close:focus-visible {
+  border-color: var(--foreground);
+}

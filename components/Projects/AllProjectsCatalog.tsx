@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 import { useCatalogScroll } from "@/hooks/useCatalogScroll";
+import { PixelIcon } from "@/components/PixelIcon";
 import type { Project } from "@/lib/types";
 
 import styles from "./AllProjectsCatalog.module.css";
@@ -72,11 +73,12 @@ export function AllProjectsCatalog({
         </div>
         <button
           type="button"
-          className={styles.closeButton}
+          className={`${styles.closeButton} pi-host`}
           onClick={onClose}
           data-cursor="interactive"
+          aria-label="Close all projects"
         >
-          Close <span aria-hidden="true">✕</span>
+          <PixelIcon name="x" />
         </button>
       </header>
 
@@ -124,8 +126,9 @@ export function AllProjectsCatalog({
                       target="_blank"
                       rel="noopener noreferrer"
                       data-cursor="project"
+                      className="pi-host"
                     >
-                      Live Demo ↗
+                      Live Demo <PixelIcon name="arrow-out" />
                     </a>
                     {onOpenDetail ? (
                       <button
@@ -145,7 +148,7 @@ export function AllProjectsCatalog({
                   <p className={styles.year}>{project.year}</p>
                 ) : null}
                 <span className={styles.arrow} aria-hidden="true">
-                  ↗
+                  <PixelIcon name="arrow-out" />
                 </span>
               </div>
             </div>

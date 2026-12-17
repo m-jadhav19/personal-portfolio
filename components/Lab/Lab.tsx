@@ -6,6 +6,7 @@ import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
+import { PixelIcon } from "@/components/PixelIcon";
 import { portfolio } from "@/content/portfolio";
 
 import styles from "./Lab.module.css";
@@ -109,7 +110,13 @@ export function Lab() {
                 </div>
                 {experiment.status ? (
                   <p className={styles.experimentStatus}>
-                    {experiment.url ? "Demo" : experiment.status}
+                    {experiment.url ? (
+                      <>
+                        Demo <PixelIcon name="arrow-out" />
+                      </>
+                    ) : (
+                      experiment.status
+                    )}
                   </p>
                 ) : null}
               </div>
@@ -123,7 +130,7 @@ export function Lab() {
                 href={experiment.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className={styles.experiment}
+                className={`${styles.experiment} pi-host`}
                 data-lab-reveal
                 data-cursor="lab"
               >

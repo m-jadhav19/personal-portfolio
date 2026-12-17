@@ -222,3 +222,16 @@
     transition: none;
   }
 }
+
+/* Pixel icons: scale with the display type next to them. */
+.icon {
+  width: 0.55em;
+  height: 0.55em;
+  margin-right: 0.2em;
+  vertical-align: 0.05em;
+}
+
+/* Keeps the icon on the same line as the first word. */
+.lead {
+  white-space: nowrap;
+}

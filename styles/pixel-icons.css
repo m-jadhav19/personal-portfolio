@@ -1,0 +1,115 @@
+/* Pixel icon motion. Hover and focus-visible on .pi-host play the hover move; .pi-clk (added on click by PixelIconClicks) plays the click move. Generated with the icons. */
+@keyframes pi-out{0%{transform:none}45%{transform:translate(6px,-6px);opacity:0}46%{transform:translate(-6px,6px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pi-up{0%{transform:none}45%{transform:translateY(-6px);opacity:0}46%{transform:translateY(6px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pi-send{0%{transform:none}45%{transform:translateX(6px);opacity:0}46%{transform:translateX(-6px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes pi-nL{50%{transform:translateX(-2px)}}
+@keyframes pi-nR{50%{transform:translateX(2px)}}
+@keyframes pi-nU{50%{transform:translateY(-2px)}}
+@keyframes pi-nD{50%{transform:translateY(2px)}}
+@keyframes pi-nDR{50%{transform:translate(2px,2px)}}
+@keyframes pi-blink{50%{opacity:0}}
+@keyframes pi-shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+@keyframes pi-drop{0%{transform:translateY(-4px)}50%{transform:none}75%{transform:translateY(-2px)}100%{transform:none}}
+@keyframes pi-swapA{0%,49.9%{opacity:1}50%,100%{opacity:0}}
+@keyframes pi-swapB{0%,49.9%{opacity:0}50%,100%{opacity:1}}
+@keyframes pi-type{0%{transform:scaleX(0)}100%{transform:scaleX(1)}}
+@keyframes pi-fall{0%{transform:translateY(-4px);opacity:0}40%{opacity:1}100%{transform:none}}
+@keyframes pi-feed{0%{transform:translateY(-2px)}100%{transform:translateY(2px)}}
+.pi{display:inline-block;vertical-align:middle}
+.pi g{transform-box:fill-box;transform-origin:0 0}
+.pi-host:active .pi{transform:translateY(2px)}
+.pi-host:hover .pi-arrow-out .pi-p-all,.pi-host:focus-visible .pi-arrow-out .pi-p-all{animation:pi-out .5s steps(3,end)}
+.pi-host:hover .pi-arrow-up .pi-p-all,.pi-host:focus-visible .pi-arrow-up .pi-p-all{animation:pi-up .5s steps(3,end)}
+.pi-host:hover .pi-code .pi-p-a,.pi-host:focus-visible .pi-code .pi-p-a{animation:pi-nL .5s steps(1,end) 2}
+.pi-host:hover .pi-code .pi-p-b,.pi-host:focus-visible .pi-code .pi-p-b{animation:pi-nR .5s steps(1,end) 2}
+.pi-host:hover .pi-hand-click .pi-p-base,.pi-host:focus-visible .pi-hand-click .pi-p-base{animation:pi-nD .4s steps(1,end)}
+.pi-host:hover .pi-hand-click .pi-p-a,.pi-host:focus-visible .pi-hand-click .pi-p-a{animation:pi-blink .3s steps(1,end) infinite}
+.pi-host:hover .pi-hand-click .pi-p-e,.pi-host:focus-visible .pi-hand-click .pi-p-e{animation:pi-blink .3s steps(1,end) infinite}
+.pi-host:hover .pi-cube .pi-p-all,.pi-host:focus-visible .pi-cube .pi-p-all{animation:pi-nU .5s steps(1,end) 2}
+.pi-host:hover .pi-components .pi-p-a,.pi-host:focus-visible .pi-components .pi-p-a{animation:pi-nU .5s steps(1,end) 2}
+.pi-host:hover .pi-components .pi-p-b,.pi-host:focus-visible .pi-components .pi-p-b{animation:pi-nL .5s steps(1,end) 2}
+.pi-host:hover .pi-components .pi-p-c,.pi-host:focus-visible .pi-components .pi-p-c{animation:pi-nR .5s steps(1,end) 2}
+.pi-host:hover .pi-components .pi-p-d,.pi-host:focus-visible .pi-components .pi-p-d{animation:pi-nD .5s steps(1,end) 2}
+.pi-host:hover .pi-map-pin .pi-p-all,.pi-host:focus-visible .pi-map-pin .pi-p-all{animation:pi-drop .5s steps(2,end)}
+.pi-host:hover .pi-clock .pi-p-a,.pi-host:focus-visible .pi-clock .pi-p-a{animation:pi-swapA .8s steps(1,end) infinite}
+.pi-host:hover .pi-clock .pi-p-b,.pi-host:focus-visible .pi-clock .pi-p-b{animation:pi-swapB .8s steps(1,end) infinite}
+.pi-host:hover .pi-mail .pi-p-all,.pi-host:focus-visible .pi-mail .pi-p-all{animation:pi-send .5s steps(3,end)}
+.pi-host:hover .pi-copy .pi-p-a,.pi-host:focus-visible .pi-copy .pi-p-a{animation:pi-nDR .5s steps(1,end) 2}
+.pi-host:hover .pi-phone .pi-p-all,.pi-host:focus-visible .pi-phone .pi-p-all{animation:pi-shake .3s steps(1,end) infinite}
+.pi-host:hover .pi-brand-github .pi-p-a,.pi-host:focus-visible .pi-brand-github .pi-p-a{animation:pi-blink .4s steps(1,end) 2}
+.pi-host:hover .pi-brand-linkedin .pi-p-a,.pi-host:focus-visible .pi-brand-linkedin .pi-p-a{animation:pi-nU .4s steps(1,end) 2}
+.pi-host:hover .pi-layout-grid .pi-p-a,.pi-host:focus-visible .pi-layout-grid .pi-p-a{animation:pi-blink .3s steps(1,end)}
+.pi-host:hover .pi-layout-grid .pi-p-b,.pi-host:focus-visible .pi-layout-grid .pi-p-b{animation:pi-blink .3s steps(1,end) .15s}
+.pi-host:hover .pi-layout-grid .pi-p-c,.pi-host:focus-visible .pi-layout-grid .pi-p-c{animation:pi-blink .3s steps(1,end) .3s}
+.pi-host:hover .pi-layout-grid .pi-p-d,.pi-host:focus-visible .pi-layout-grid .pi-p-d{animation:pi-blink .3s steps(1,end) .45s}
+.pi-host:hover .pi-file-text .pi-p-a,.pi-host:focus-visible .pi-file-text .pi-p-a{animation:pi-type .3s steps(3,end) backwards}
+.pi-host:hover .pi-file-text .pi-p-b,.pi-host:focus-visible .pi-file-text .pi-p-b{animation:pi-type .4s steps(5,end) .3s backwards}
+.pi-host:hover .pi-download .pi-p-a,.pi-host:focus-visible .pi-download .pi-p-a{animation:pi-fall .6s steps(3,end) infinite}
+.pi-host:hover .pi-printer .pi-p-a,.pi-host:focus-visible .pi-printer .pi-p-a{animation:pi-feed .6s steps(2,end) infinite}
+.pi-host:hover .pi-x .pi-p-a,.pi-host:focus-visible .pi-x .pi-p-a{animation:pi-swapA .4s steps(1,end)}
+.pi-host:hover .pi-x .pi-p-b,.pi-host:focus-visible .pi-x .pi-p-b{animation:pi-swapB .4s steps(1,end)}
+.pi-host:hover .pi-device-gamepad-2 .pi-p-a,.pi-host:focus-visible .pi-device-gamepad-2 .pi-p-a{animation:pi-blink .4s steps(1,end) infinite}
+.pi-host:hover .pi-device-gamepad-2 .pi-p-b,.pi-host:focus-visible .pi-device-gamepad-2 .pi-p-b{animation:pi-blink .4s steps(1,end) .2s infinite}
+.pi-pop .pi{animation:pi-drop .4s steps(2,end)}
+@media (prefers-reduced-motion: reduce){.pi-host .pi *,.pi-pop .pi{animation:none!important}
+.pi-host:active .pi{transform:none}}
+@keyframes pi-kOut{0%{transform:none}50%{transform:translate(12px,-12px);opacity:0}51%{transform:none;opacity:0}75%{opacity:1}87%{opacity:0}100%{opacity:1}}
+@keyframes pi-kUp{0%{transform:none}50%{transform:translateY(-12px);opacity:0}51%{transform:none;opacity:0}75%{opacity:1}87%{opacity:0}100%{opacity:1}}
+@keyframes pi-kIn{40%{transform:translateX(2px)}70%{transform:translateX(-2px)}}
+@keyframes pi-kIn2{40%{transform:translateX(-2px)}70%{transform:translateX(2px)}}
+@keyframes pi-rayL{50%{transform:translate(-2px,-2px)}}
+@keyframes pi-rayR{50%{transform:translate(2px,-2px)}}
+@keyframes pi-jump{20%{transform:translateY(-4px)}40%{transform:translateY(-6px)}60%{transform:translateY(-4px)}80%{transform:none}90%{transform:translateY(-2px)}}
+@keyframes pi-shakeBig{20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}80%{transform:translateX(2px)}}
+@keyframes pi-exA{50%{transform:translate(-2px,-2px)}}
+@keyframes pi-exB{50%{transform:translate(2px,-2px)}}
+@keyframes pi-exC{50%{transform:translate(2px,2px)}}
+@keyframes pi-exD{50%{transform:translate(-2px,2px)}}
+@keyframes pi-slam{0%{transform:translateY(-8px);opacity:0}50%{transform:none;opacity:1}}
+@keyframes pi-tray{50%{transform:none}75%{transform:translateY(2px)}}
+@keyframes pi-shoot{50%{transform:translateY(6px)}}
+@keyframes pi-merge{50%{transform:translate(-4px,-4px)}}
+@keyframes pi-flash{0%{background-color:var(--text, #f4f4f0);color:var(--bg, #0e1111)}100%{background-color:var(--text, #f4f4f0);color:var(--bg, #0e1111)}}
+
+.pi-host.pi-clk{animation:pi-flash .18s steps(1,end)}
+.pi-host.pi-clk .pi-arrow-out .pi-p-all{animation:pi-kOut .6s steps(2,end)}
+.pi-host.pi-clk .pi-arrow-up .pi-p-all{animation:pi-kUp .6s steps(2,end)}
+.pi-host.pi-clk .pi-mail .pi-p-all{animation:pi-kOut .6s steps(2,end)}
+.pi-host.pi-clk .pi-code .pi-p-a{animation:pi-kIn .45s steps(1,end)}
+.pi-host.pi-clk .pi-code .pi-p-b{animation:pi-kIn2 .45s steps(1,end)}
+.pi-host.pi-clk .pi-hand-click .pi-p-base{animation:pi-nD .2s steps(1,end) 2}
+.pi-host.pi-clk .pi-hand-click .pi-p-a{animation:pi-rayL .2s steps(1,end) 2}
+.pi-host.pi-clk .pi-hand-click .pi-p-e{animation:pi-rayR .2s steps(1,end) 2}
+.pi-host.pi-clk .pi-cube .pi-p-all{animation:pi-jump .5s steps(1,end)}
+.pi-host.pi-clk .pi-map-pin .pi-p-all{animation:pi-jump .5s steps(1,end)}
+.pi-host.pi-clk .pi-brand-github .pi-p-all{animation:pi-jump .5s steps(1,end)}
+.pi-host.pi-clk .pi-components .pi-p-a{animation:pi-nD .4s steps(1,end)}
+.pi-host.pi-clk .pi-components .pi-p-b{animation:pi-nR .4s steps(1,end)}
+.pi-host.pi-clk .pi-components .pi-p-c{animation:pi-nL .4s steps(1,end)}
+.pi-host.pi-clk .pi-components .pi-p-d{animation:pi-nU .4s steps(1,end)}
+.pi-host.pi-clk .pi-clock .pi-p-a{animation:pi-swapA .16s steps(1,end) 3}
+.pi-host.pi-clk .pi-clock .pi-p-b{animation:pi-swapB .16s steps(1,end) 3}
+.pi-host.pi-clk .pi-phone .pi-p-all{animation:pi-shakeBig .4s steps(1,end)}
+.pi-host.pi-clk .pi-device-gamepad-2 .pi-p-all{animation:pi-shakeBig .4s steps(1,end)}
+.pi-host.pi-clk .pi-device-gamepad-2 .pi-p-a{animation:none}
+.pi-host.pi-clk .pi-device-gamepad-2 .pi-p-b{animation:none}
+.pi-host.pi-clk .pi-brand-linkedin .pi-p-a{animation:pi-blink .12s steps(1,end) 3}
+.pi-host.pi-clk .pi-layout-grid .pi-p-a{animation:pi-exA .4s steps(1,end)}
+.pi-host.pi-clk .pi-layout-grid .pi-p-b{animation:pi-exB .4s steps(1,end)}
+.pi-host.pi-clk .pi-layout-grid .pi-p-c{animation:pi-exC .4s steps(1,end)}
+.pi-host.pi-clk .pi-layout-grid .pi-p-d{animation:pi-exD .4s steps(1,end)}
+.pi-host.pi-clk .pi-file-text .pi-p-a{animation:pi-type .2s steps(3,end) backwards}
+.pi-host.pi-clk .pi-file-text .pi-p-b{animation:pi-type .25s steps(5,end) .2s backwards}
+.pi-host.pi-clk .pi-download .pi-p-a{animation:pi-slam .5s steps(2,end)}
+.pi-host.pi-clk .pi-download .pi-p-base{animation:pi-tray .5s steps(1,end)}
+.pi-host.pi-clk .pi-printer .pi-p-a{animation:pi-shoot .5s steps(3,end)}
+.pi-host.pi-clk .pi-x .pi-p-a{animation:pi-swapA .14s steps(1,end) 3}
+.pi-host.pi-clk .pi-x .pi-p-b{animation:pi-swapB .14s steps(1,end) 3}
+.pi-host.pi-clk .pi-copy .pi-p-a{animation:pi-merge .4s steps(2,end)}
+@media (prefers-reduced-motion: reduce){.pi-host.pi-clk .pi *{animation:none!important}}
+
+.pi-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+}

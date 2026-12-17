@@ -8,6 +8,7 @@ import { DynamicFavicon } from "@/components/DynamicFavicon";
 import { SystemModeProvider } from "@/components/EasterEggs/SystemModeProvider";
 import { Loader } from "@/components/Loader/Loader";
 import { Navigation } from "@/components/Navigation";
+import { PixelIconClicks } from "@/components/PixelIcon";
 import { ResumeModeProvider } from "@/components/Resume/resumeMode";
 import { ShapeOverlay } from "@/components/ShapeOverlay";
 import { useLenis } from "@/hooks/useLenis";
@@ -41,6 +42,7 @@ export function Providers({ children }: ProvidersProps) {
             <DynamicFavicon />
           </>
         ) : null}
+        <PixelIconClicks />
         {children}
       </ResumeModeProvider>
     </SystemModeProvider>

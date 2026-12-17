@@ -125,19 +125,9 @@
   transition: border-color var(--duration-fast) var(--ease);
 }
 
-.email span {
-  display: inline-block;
-  transition: transform var(--duration-fast) var(--ease);
-}
-
 .email:hover,
 .email:focus-visible {
   border-color: var(--footer-muted);
-}
-
-.email:hover span,
-.email:focus-visible span {
-  transform: translate(0.15em, -0.15em);
 }
 
 .details {
@@ -193,27 +183,11 @@
   transition: color var(--duration-fast) var(--ease);
 }
 
-.socials a span,
-.bottom a span {
-  display: inline-block;
-  transition: transform var(--duration-fast) var(--ease);
-}
-
 .socials a:hover,
 .socials a:focus-visible,
 .bottom a:hover,
 .bottom a:focus-visible {
   color: var(--footer-muted);
-}
-
-.socials a:hover span,
-.socials a:focus-visible span {
-  transform: translate(0.15em, -0.15em);
-}
-
-.bottom a:hover span,
-.bottom a:focus-visible span {
-  transform: translateY(-0.15em);
 }
 
 /* The pixel ground line drawn by the scene doubles as this row's divider. */
@@ -284,4 +258,49 @@
   .bottom a span {
     transition: none;
   }
+}
+
+/* Pixel icons */
+.emailRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-16) var(--space-24);
+}
+
+.withIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.copy {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-16);
+  margin-bottom: var(--space-8);
+  border: 1px solid var(--footer-ink);
+  background: none;
+  color: var(--footer-ink);
+  font-family: var(--font-mono);
+  font-size: var(--text-label-size);
+  letter-spacing: var(--text-label-tracking);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.copy span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.bottom a[aria-label] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
 }

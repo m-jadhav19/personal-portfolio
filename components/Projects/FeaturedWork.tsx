@@ -13,6 +13,7 @@ import {
   prefersReducedBarMotion,
 } from "@/animations/barOverlay";
 import { Magnetic } from "@/components/Cursor/Magnetic";
+import { PixelIcon } from "@/components/PixelIcon";
 import { portfolio } from "@/content/portfolio";
 import type { Project } from "@/lib/types";
 import {
@@ -320,11 +321,11 @@ export function FeaturedWork() {
                             href={project.url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className={styles.liveButton}
+                            className={`${styles.liveButton} pi-host`}
                             data-cursor="project"
                             tabIndex={hideFromAssistiveTech ? -1 : undefined}
                           >
-                            Live <span aria-hidden="true">↗</span>
+                            Live <PixelIcon name="arrow-out" />
                           </a>
                         </Magnetic>
                         <Magnetic className={styles.infoSlot} strength={0.14}>
@@ -375,10 +376,11 @@ export function FeaturedWork() {
             <Magnetic strength={0.16}>
               <button
                 type="button"
-                className={styles.showMoreBtn}
+                className={`${styles.showMoreBtn} pi-host`}
                 data-cursor="button"
                 onClick={() => void openCatalog()}
               >
+                <PixelIcon name="layout-grid" />
                 <span>Show all projects</span>
                 <span className={styles.showMoreCount}>
                   {String(allProjects.length).padStart(2, "0")}

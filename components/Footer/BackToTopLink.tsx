@@ -13,6 +13,8 @@ export function BackToTopLink({ children }: BackToTopLinkProps) {
     <a
       href="#top"
       data-cursor="button"
+      aria-label="Back to top"
+      className="pi-host"
       onClick={(event) => {
         event.preventDefault();
         void scrollToSection("top");

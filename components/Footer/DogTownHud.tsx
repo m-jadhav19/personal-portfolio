@@ -1,5 +1,6 @@
 "use client";
 
+import { PixelIcon } from "@/components/PixelIcon";
 import { useDogTownState } from "./dogTown/store";
 
 type DogTownHudProps = {
@@ -16,7 +17,10 @@ export function DogTownHud({ dogName, className }: DogTownHudProps) {
       <p className={className} aria-live="off">
         <span>{dogName}</span>
         <span aria-hidden="true">·</span>
-        <span>Tap to play</span>
+        <span className="pi-inline">
+          <PixelIcon name="device-gamepad-2" />
+          Tap to play
+        </span>
         {best > 0 ? (
           <>
             <span aria-hidden="true">·</span>

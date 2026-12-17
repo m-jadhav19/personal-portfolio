@@ -203,3 +203,10 @@ a.experiment:focus-visible .experimentTitle {
     grid-column: 2;
   }
 }
+
+/* Pixel icons */
+.experimentStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}

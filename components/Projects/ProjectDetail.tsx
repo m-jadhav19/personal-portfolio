@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { gsap } from "gsap";
 
+import { PixelIcon } from "@/components/PixelIcon";
 import type { Project } from "@/lib/types";
 
 import styles from "./ProjectDetail.module.css";
@@ -85,11 +86,12 @@ export function ProjectDetail({ project, isOpen, onClose }: ProjectDetailProps) 
           </div>
           <button
             type="button"
-            className={styles.close}
+            className={`${styles.close} pi-host`}
             onClick={onClose}
             data-cursor="interactive"
+            aria-label="Close case study"
           >
-            Close <span aria-hidden="true">✕</span>
+            <PixelIcon name="x" />
           </button>
         </header>
 
@@ -137,11 +139,11 @@ export function ProjectDetail({ project, isOpen, onClose }: ProjectDetailProps) 
             href={project.url}
             target="_blank"
             rel="noopener noreferrer"
-            className={styles.primaryLink}
-          data-cursor="link"
-        >
-          Live Demo <span aria-hidden="true">↗</span>
-        </a>
+            className={`${styles.primaryLink} pi-host`}
+            data-cursor="link"
+          >
+            Live Demo <PixelIcon name="arrow-out" />
+          </a>
         </div>
       </div>
     </div>

@@ -313,3 +313,21 @@
     font-size: 1.1rem;
   }
 }
+
+/* Pixel icons */
+.closeButton {
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+}
+
+.itemActions a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+
+.arrow {
+  display: inline-flex;
+}

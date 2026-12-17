@@ -3,9 +3,17 @@
 import Image from "next/image";
 import { useEffect, useState } from "react";
 
+import { PixelIcon, type PixelIconName } from "@/components/PixelIcon";
 import type { Capability } from "@/lib/types";
 
 import styles from "./Capabilities.module.css";
+
+const CAPABILITY_ICONS: Record<string, PixelIconName> = {
+  "1": "code",
+  "2": "hand-click",
+  "3": "cube",
+  "4": "components",
+};
 
 type CapabilityRowProps = {
   capability: Capability;
@@ -28,6 +36,8 @@ export function CapabilityRow({
 }: CapabilityRowProps) {
   const [displayText, setDisplayText] = useState("");
   const itemsText = capability.items.join("  ·  ");
+  const [firstWord, ...otherWords] = capability.title.split(" ");
+  const restOfTitle = otherWords.length ? ` ${otherWords.join(" ")}` : "";
 
   useEffect(() => {
     if (!isActive) {
@@ -66,7 +76,7 @@ export function CapabilityRow({
       <div className={styles.rowInner}>
         <button
           type="button"
-          className={styles.trigger}
+          className={`${styles.trigger} pi-host`}
           aria-expanded={isActive}
           aria-controls={`capability-panel-${capability.id}`}
           onClick={onToggle}
@@ -76,7 +86,14 @@ export function CapabilityRow({
             <span className={styles.index}>
               {String(index + 1).padStart(2, "0")}
             </span>{" "}
-            {capability.title}{" "}
+            <span className={styles.lead}>
+              <PixelIcon
+                name={CAPABILITY_ICONS[capability.id] ?? "code"}
+                className={styles.icon}
+              />
+              {firstWord}
+            </span>
+            {restOfTitle}{" "}
             <span className={styles.thumbnailWrap}>
               (
               <span className={styles.thumbnail}>
