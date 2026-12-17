@@ -5,10 +5,12 @@ import {
   clampCtaPosition,
   canCatchSequenceTouch,
   consumeScrollTick,
+  carouselOffset,
   dialTurnDegrees,
   exitGlideDistance,
   isSequenceExit,
   selectFeaturedProjects,
+  wrapIndex,
   shouldCommitWheel,
   wheelDeltaPixels,
 } from "./projectMotion.ts";
@@ -96,4 +98,20 @@ test("preserves pointer coordinates away from the edges", () => {
     }),
     { x: 250, y: 150 },
   );
+});
+
+test("wrapIndex loops both ways", () => {
+  assert.equal(wrapIndex(4, 4), 0);
+  assert.equal(wrapIndex(-1, 4), 3);
+  assert.equal(wrapIndex(2, 4), 2);
+  assert.equal(wrapIndex(3, 0), 0);
+});
+
+test("carouselOffset takes the short way round", () => {
+  assert.equal(carouselOffset(1, 0, 4), 1);
+  assert.equal(carouselOffset(3, 0, 4), -1);
+  assert.equal(carouselOffset(2, 0, 4), 2);
+  assert.equal(carouselOffset(0, 3, 4), 1);
+  assert.equal(carouselOffset(0, 0, 4), 0);
+  assert.equal(carouselOffset(4, 0, 5), -1);
 });

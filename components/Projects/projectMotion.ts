@@ -93,3 +93,21 @@ export function clampCtaPosition({
     y: Math.min(Math.max(pointerY, halfHeight), containerHeight - halfHeight),
   };
 }
+
+/** Wraps any step count into 0..count-1, so the carousel loops both ways. */
+export function wrapIndex(index: number, count: number) {
+  if (count <= 0) return 0;
+  return ((index % count) + count) % count;
+}
+
+/**
+ * Signed distance from the active slide to a slide, taking the short way
+ * round the loop. Ties (the slide straight across) sit on the right.
+ */
+export function carouselOffset(index: number, active: number, count: number) {
+  if (count <= 0) return 0;
+  let diff = wrapIndex(index, count) - wrapIndex(active, count);
+  if (diff > count / 2) diff -= count;
+  if (diff <= -count / 2) diff += count;
+  return diff;
+}
