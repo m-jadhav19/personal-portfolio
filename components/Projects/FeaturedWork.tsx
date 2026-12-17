@@ -136,7 +136,7 @@ export function FeaturedWork() {
     const copy = copyRef.current;
     if (!copy || !hasPosedRef.current || prefersReducedMotion()) return;
     const tween = gsap.fromTo(
-      copy.querySelectorAll("[data-copy-line]"),
+      copy.querySelectorAll("[data-copy-active] [data-copy-line]"),
       { y: 14, opacity: 0 },
       { y: 0, opacity: 1, duration: 0.5, ease: "power3.out", stagger: 0.05 },
     );
@@ -207,21 +207,36 @@ export function FeaturedWork() {
             onKeyDown={onKeyDown}
           >
             <div ref={copyRef} className={styles.copy}>
-              <div className={styles.copyText} aria-live="polite">
-                <p className={styles.chapterIndex} data-copy-line>
-                  {String(activeIndex + 1).padStart(2, "0")} / {total}
-                </p>
-                <h2 className={styles.title} data-copy-line>
-                  {projects[activeIndex].title}
-                </h2>
-                <p className={styles.description} data-copy-line>
-                  {projects[activeIndex].impact ?? projects[activeIndex].description}
-                </p>
-                <p className={styles.meta} data-copy-line>
-                  {chapterMeta(projects[activeIndex])}
-                </p>
+              {/* Every project's copy shares one grid cell, so the column is
+                  always as tall as the longest one and the buttons below
+                  never move. Only the active copy is visible. */}
+              <div className={styles.copyStack} aria-live="polite">
+                {projects.map((project, index) => {
+                  const isActive = index === activeIndex;
+                  return (
+                    <div
+                      key={project.id}
+                      className={styles.copyText}
+                      data-copy-active={isActive ? "" : undefined}
+                      aria-hidden={isActive ? undefined : true}
+                    >
+                      <p className={styles.chapterIndex} data-copy-line>
+                        {String(index + 1).padStart(2, "0")} / {total}
+                      </p>
+                      <h2 className={styles.title} data-copy-line>
+                        {project.title}
+                      </h2>
+                      <p className={styles.description} data-copy-line>
+                        {project.impact ?? project.description}
+                      </p>
+                      <p className={styles.meta} data-copy-line>
+                        {chapterMeta(project)}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
-              <div className={styles.copyActions} data-copy-line>
+              <div className={styles.copyActions}>
                 <button
                   type="button"
                   className={styles.caseStudy}

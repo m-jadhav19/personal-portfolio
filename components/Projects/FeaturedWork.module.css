@@ -236,10 +236,19 @@
   align-items: flex-start;
 }
 
+.copyStack {
+  display: grid;
+}
+
 .copyText {
+  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+}
+
+.copyText:not([data-copy-active]) {
+  visibility: hidden;
 }
 
 .copyActions,
@@ -351,9 +360,14 @@
   transform: rotate(90deg);
 }
 
-/* Phones: cards first, then the copy column. */
+/* Phones: cards first, then the arrows (pinned right under the cards so a
+   longer title can't push them around), then the copy. */
 @media (max-width: 767px) {
   .carousel {
+    order: -1;
+  }
+
+  .navRow {
     order: -1;
   }
 }
@@ -365,9 +379,16 @@
     align-items: center;
   }
 
+  /* The column matches the card's height; Case study and the arrows sit on
+     its bottom edge, so a longer title never moves them. */
   .copy {
     position: relative;
     z-index: 2;
+    align-self: stretch;
+  }
+
+  .copyActions {
+    margin-top: auto;
   }
 
   .carousel {
