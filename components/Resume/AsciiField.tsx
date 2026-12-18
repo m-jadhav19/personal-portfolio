@@ -10,6 +10,10 @@ const RAMP = " .:-;=*#";
 const FALLBACK_INK = "#e8e0cb";
 const SCATTER = "#2457ff";
 const FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+/** The field drifts slowly, so it doesn't need the display's full refresh rate. */
+const FIELD_FRAME_MS = 1000 / 30;
+/** exp(-12) is ~6e-6: too small to ever change which glyph a cell shows. */
+const MAX_FALLOFF = 12;
 
 type Blob = {
   fx: number;
@@ -83,20 +87,49 @@ export function AsciiField() {
     let columns = 0;
     let rows = 0;
     let dither = new Float32Array(0);
+    /** Glyph index currently painted in each cell, so only changes are redrawn. */
+    let painted = new Uint8Array(0);
+    let warpY = new Float64Array(0);
+    /** Cell edges in whole device pixels, so clearing a cell leaves no fringe. */
+    let edgeX = new Int32Array(0);
+    let edgeY = new Int32Array(0);
+    let tileW = 1;
+    let lastFieldMs = 0;
+    let fxDirty = false;
+    const atlas = document.createElement("canvas");
     let frameId = 0;
     let resizeId = 0;
     let cancelled = false;
     let ink = FALLBACK_INK;
 
     const applyDrawState = () => {
-      fieldCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      // The field is blitted in device pixels; only the fx layer draws text live.
+      fieldCtx.setTransform(1, 0, 0, 1, 0, 0);
       fxCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      fieldCtx.font = `${fontSize}px ${FONT}`;
-      fieldCtx.textBaseline = "middle";
-      fieldCtx.fillStyle = ink;
       fxCtx.font = `${fontSize}px ${FONT}`;
       fxCtx.textBaseline = "middle";
       fxCtx.fillStyle = SCATTER;
+    };
+
+    /** Renders each ramp glyph once, side by side, for cheap blitting. */
+    const buildAtlas = () => {
+      tileW = Math.ceil(cellW * dpr) + 1;
+      atlas.width = tileW * RAMP.length;
+      atlas.height = Math.ceil(cellH * dpr) + 1;
+      const atlasCtx = atlas.getContext("2d");
+      if (!atlasCtx) return;
+
+      atlasCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      atlasCtx.font = `${fontSize}px ${FONT}`;
+      atlasCtx.textBaseline = "middle";
+      atlasCtx.fillStyle = ink;
+      for (let index = 1; index < RAMP.length; index += 1) {
+        atlasCtx.fillText(
+          RAMP[index] ?? " ",
+          (index * tileW) / dpr,
+          cellH / 2,
+        );
+      }
     };
 
     const readInk = () => {
@@ -122,7 +155,7 @@ export function AsciiField() {
       }
 
       applyDrawState();
-      cellW = fieldCtx.measureText("#").width;
+      cellW = fxCtx.measureText("#").width;
       cellH = Math.round(fontSize * 1.3);
       columns = Math.ceil(width / cellW);
       rows = Math.ceil(height / cellH);
@@ -132,6 +165,20 @@ export function AsciiField() {
         const hashed = Math.sin(index * 12.9898) * 43758.5453;
         dither[index] = hashed - Math.floor(hashed) - 0.5;
       }
+
+      painted = new Uint8Array(columns * rows);
+      warpY = new Float64Array(columns);
+      edgeX = Int32Array.from({ length: columns + 1 }, (_, column) =>
+        Math.round(column * cellW * dpr),
+      );
+      edgeY = Int32Array.from({ length: rows + 1 }, (_, row) =>
+        Math.round(row * cellH * dpr),
+      );
+      buildAtlas();
+
+      // Resizing wipes the canvas, so repaint now rather than flash empty.
+      lastFieldMs = performance.now();
+      drawField(lastFieldMs);
     };
 
     const scheduleResize = () => {
@@ -175,16 +222,36 @@ export function AsciiField() {
       frameId = window.requestAnimationFrame(frame);
     };
 
-    const frame = (ms: number) => {
-      frameId = 0;
-      if (cancelled) return;
+    const paintCell = (
+      index: number,
+      column: number,
+      row: number,
+      glyph: number,
+    ) => {
+      if (painted[index] === glyph) return;
+      const left = edgeX[column] ?? 0;
+      const top = edgeY[row] ?? 0;
+      const cellWidth = (edgeX[column + 1] ?? left) - left;
+      const cellHeight = (edgeY[row + 1] ?? top) - top;
 
-      if (!isDocumentVisible()) {
-        return;
-      }
+      if (painted[index]) fieldCtx.clearRect(left, top, cellWidth, cellHeight);
+      painted[index] = glyph;
+      if (!glyph) return;
+      fieldCtx.drawImage(
+        atlas,
+        glyph * tileW,
+        0,
+        cellWidth,
+        cellHeight,
+        left,
+        top,
+        cellWidth,
+        cellHeight,
+      );
+    };
 
-      const now = ms / 1000;
-      const time = now * (reduce ? 0.1 : 0.32);
+    const drawField = (ms: number) => {
+      const time = (ms / 1000) * (reduce ? 0.1 : 0.32);
 
       const ratio = Math.min(1, width / height + 0.3);
       for (const blob of blobs) {
@@ -200,35 +267,40 @@ export function AsciiField() {
         blob.iy = 1 / (radiusY * radiusY);
       }
 
-      fieldCtx.clearRect(0, 0, width, height);
-      fieldCtx.fillStyle = ink;
+      // Each warp depends on one axis only, so compute it per row / per column.
+      for (let column = 0; column < columns; column += 1) {
+        const x = ((column + 0.5) * cellW) / height;
+        warpY[column] =
+          0.045 * Math.cos(x * 7 + time * 0.45) +
+          0.02 * Math.cos(x * 15 + time * 0.3);
+      }
 
       for (let row = 0; row < rows; row += 1) {
-        const yy = (row + 0.5) * cellH;
-        const y = yy / height;
+        const y = ((row + 0.5) * cellH) / height;
+        const warpX =
+          0.045 * Math.sin(y * 7 + time * 0.55) +
+          0.02 * Math.sin(y * 16 - time * 0.35);
 
         for (let column = 0; column < columns; column += 1) {
-          const xx = (column + 0.5) * cellW;
-          const x = xx / height;
           const index = row * columns + column;
-          const wx =
-            x +
-            0.045 * Math.sin(y * 7 + time * 0.55) +
-            0.02 * Math.sin(y * 16 - time * 0.35);
-          const wy =
-            y +
-            0.045 * Math.cos(x * 7 + time * 0.45) +
-            0.02 * Math.cos(x * 15 + time * 0.3);
+          const wx = ((column + 0.5) * cellW) / height + warpX;
+          const wy = y + (warpY[column] ?? 0);
           let fieldValue = 0;
 
           for (const blob of blobs) {
             const dx = wx - blob.x;
             const dy = wy - blob.y;
-            fieldValue += Math.exp(-(dx * dx * blob.ix + dy * dy * blob.iy));
+            const falloff = dx * dx * blob.ix + dy * dy * blob.iy;
+            if (falloff < MAX_FALLOFF) fieldValue += Math.exp(-falloff);
+          }
+
+          // Below the threshold the cell is always blank.
+          if (fieldValue <= 0.32) {
+            paintCell(index, column, row, 0);
+            continue;
           }
 
           let value = (fieldValue - 0.32) / 0.55;
-          if (value < 0) value = 0;
           if (value > 1) value = 1;
           value *=
             0.72 +
@@ -239,12 +311,15 @@ export function AsciiField() {
           value += (dither[index] ?? 0) * 0.1;
 
           let cell = Math.floor(value * (RAMP.length - 1) + 0.5);
-          if (cell <= 0) continue;
+          if (cell < 0) cell = 0;
           if (cell > RAMP.length - 1) cell = RAMP.length - 1;
-          fieldCtx.fillText(RAMP[cell] ?? " ", column * cellW, yy);
+          paintCell(index, column, row, cell);
         }
       }
+    };
 
+    const drawParticles = (now: number) => {
+      if (!parts.length && !fxDirty) return;
       fxCtx.clearRect(0, 0, width, height);
 
       if (parts.length) {
@@ -289,6 +364,21 @@ export function AsciiField() {
 
         fxCtx.globalAlpha = 1;
       }
+
+      fxDirty = parts.length > 0;
+    };
+
+    const frame = (ms: number) => {
+      frameId = 0;
+      if (cancelled || !isDocumentVisible()) return;
+
+      const elapsed = ms - lastFieldMs;
+      if (elapsed >= FIELD_FRAME_MS) {
+        // Carry the remainder so the rate holds on any refresh rate.
+        lastFieldMs = ms - (elapsed % FIELD_FRAME_MS);
+        drawField(ms);
+      }
+      drawParticles(ms / 1000);
 
       scheduleFrame();
     };

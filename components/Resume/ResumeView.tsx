@@ -19,7 +19,7 @@ export function ResumeView() {
 
   return (
     <main className={styles.resume}>
-      {mode === "ascii" ? <AsciiField /> : null}
+      <AsciiField />
       <div className={styles.sheet} data-resume-mode={mode}>
         <ResumeDocument />
       </div>
