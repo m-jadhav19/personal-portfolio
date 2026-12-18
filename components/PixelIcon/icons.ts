@@ -20,7 +20,8 @@ export type PixelIconName =
   | "download"
   | "printer"
   | "x"
-  | "device-gamepad-2";
+  | "device-gamepad-2"
+  | "terminal";
 
 type Part = { part: string; hidden?: boolean; rects: readonly (readonly [number, number, number])[] };
 
@@ -107,5 +108,10 @@ export const PIXEL_ICONS: Record<PixelIconName, readonly Part[]> = {
     { part: "base", rects: [[3, 5, 18], [1, 7, 2], [21, 7, 2], [1, 9, 2], [7, 9, 2], [21, 9, 2], [1, 11, 2], [5, 11, 6], [21, 11, 2], [1, 13, 2], [7, 13, 2], [21, 13, 2], [1, 15, 2], [21, 15, 2], [1, 17, 2], [7, 17, 10], [21, 17, 2], [3, 19, 4], [17, 19, 4]] },
     { part: "a", rects: [[17, 9, 2]] },
     { part: "b", rects: [[15, 11, 2]] },
+  ],
+  "terminal": [
+    { part: "base", rects: [[1, 3, 22], [1, 5, 2], [21, 5, 2], [1, 7, 2], [21, 7, 2], [1, 9, 2], [21, 9, 2], [1, 11, 2], [21, 11, 2], [1, 13, 2], [21, 13, 2], [1, 15, 2], [21, 15, 2], [1, 17, 2], [21, 17, 2], [1, 19, 22]] },
+    { part: "a", rects: [[5, 7, 2], [7, 9, 2], [9, 11, 2], [7, 13, 2], [5, 15, 2]] },
+    { part: "b", rects: [[11, 15, 8]] },
   ],
 };
