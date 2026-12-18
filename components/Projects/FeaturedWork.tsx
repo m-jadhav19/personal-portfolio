@@ -33,15 +33,63 @@ function chapterMeta(project: Project) {
 }
 
 const SWIPE_PX = 40;
+const COMPACT_QUERY = "(max-width: 1199px)";
 
 function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+/** Largest 16/10 card whose coverflow stack still ends inside the carousel. */
+function fitCarouselCard(
+  carousel: HTMLElement,
+  viewport: HTMLElement,
+  slides: (HTMLElement | null)[],
+  activeIndex: number,
+  count: number,
+) {
+  if (window.matchMedia(COMPACT_QUERY).matches) {
+    carousel.style.removeProperty("--card-w");
+    return;
+  }
+
+  const carouselWidth = carousel.clientWidth;
+  const maxCardHeight = Math.max(
+    240,
+    window.innerHeight - (Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-height")) || 80) - 160,
+  );
+  const maxByHeight = maxCardHeight * 1.6;
+  let card = Math.min(carouselWidth / 1.35, maxByHeight);
+
+  for (let step = 0; step < 4; step += 1) {
+    carousel.style.setProperty("--card-w", `${card}px`);
+    const active = viewport.getBoundingClientRect();
+    if (active.width < 1) return;
+
+    let fanRight = active.right;
+    slides.forEach((slide, index) => {
+      if (!slide) return;
+      const offset = carouselOffset(index, activeIndex, count);
+      if (offset < 0 || offset > 2) return;
+      fanRight = Math.max(fanRight, slide.getBoundingClientRect().right);
+    });
+
+    const span = (fanRight - active.left) / active.width;
+    if (!Number.isFinite(span) || span < 1) return;
+    const fitted = Math.min((carouselWidth - 4) / span, maxByHeight);
+    if (Math.abs(fitted - card) < 0.75) {
+      card = fitted;
+      break;
+    }
+    card = fitted;
+  }
+
+  carousel.style.setProperty("--card-w", `${Math.floor(card)}px`);
+}
+
 /**
  * Coverflow pose for a slide, from the old 3D work carousel. On wide
  * screens the cards fan out to the right of the copy column, so earlier
- * slides slip away to the left; on phones they peek on both sides.
+ * slides slip away to the left; on narrower screens they peek on both sides.
  */
 function slidePose(offset: number, compact: boolean) {
   const distance = Math.abs(offset);
@@ -59,10 +107,10 @@ function slidePose(offset: number, compact: boolean) {
     return { xPercent: -24, z: -160, rotationY: 0, scale: 0.92, opacity: 0, zIndex: 50 };
   }
   return {
-    xPercent: offset === 0 ? 0 : 40 + offset * 22,
+    xPercent: offset === 0 ? 0 : 58 + offset * 16,
     z: offset === 0 ? 0 : -200 - offset * 110,
-    rotationY: offset === 0 ? 0 : -30,
-    scale: offset === 0 ? 1 : 0.84 - offset * 0.04,
+    rotationY: offset === 0 ? 0 : -28,
+    scale: offset === 0 ? 1 : 0.68 - (offset - 1) * 0.06,
     opacity: offset === 0 ? 1 : offset === 1 ? 0.45 : offset === 2 ? 0.16 : 0,
     zIndex: 100 - offset * 10,
   };
@@ -74,7 +122,11 @@ export function FeaturedWork() {
   const total = String(projects.length).padStart(2, "0");
 
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
+  activeIndexRef.current = activeIndex;
   const slideRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const copyRef = useRef<HTMLDivElement>(null);
   const hasPosedRef = useRef(false);
   const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
@@ -108,7 +160,7 @@ export function FeaturedWork() {
 
   // Pose every slide round the active one; re-pose when the layout changes.
   useEffect(() => {
-    const compactQuery = window.matchMedia("(max-width: 767px)");
+    const compactQuery = window.matchMedia(COMPACT_QUERY);
 
     const pose = (animate: boolean) => {
       const compact = compactQuery.matches;
@@ -126,10 +178,42 @@ export function FeaturedWork() {
     pose(hasPosedRef.current && !prefersReducedMotion());
     hasPosedRef.current = true;
 
-    const onLayout = () => pose(false);
-    compactQuery.addEventListener("change", onLayout);
-    return () => compactQuery.removeEventListener("change", onLayout);
+    const onBreakpoint = () => pose(false);
+    compactQuery.addEventListener("change", onBreakpoint);
+    return () => compactQuery.removeEventListener("change", onBreakpoint);
   }, [activeIndex, count]);
+
+  // Size the active card so the coverflow stack ends on the row's right edge.
+  useEffect(() => {
+    let frame = 0;
+    const fit = () => {
+      const carousel = carouselRef.current;
+      const viewport = viewportRef.current;
+      if (!carousel || !viewport) return;
+      if (slideRefs.current.some((slide) => slide && gsap.isTweening(slide))) {
+        frame = window.requestAnimationFrame(fit);
+        return;
+      }
+      fitCarouselCard(
+        carousel,
+        viewport,
+        slideRefs.current,
+        activeIndexRef.current,
+        count,
+      );
+    };
+
+    fit();
+    window.addEventListener("resize", fit);
+    const carousel = carouselRef.current;
+    const observer = carousel ? new ResizeObserver(fit) : null;
+    if (carousel && observer) observer.observe(carousel);
+    return () => {
+      window.cancelAnimationFrame(frame);
+      window.removeEventListener("resize", fit);
+      observer?.disconnect();
+    };
+  }, [count]);
 
   // The copy under the cards swaps with a short rise.
   useEffect(() => {
@@ -272,8 +356,9 @@ export function FeaturedWork() {
               </div>
             </div>
 
-            <div className={styles.carousel}>
+            <div ref={carouselRef} className={styles.carousel}>
               <div
+                ref={viewportRef}
                 className={styles.viewport}
                 onPointerDown={onPointerDown}
                 onPointerUp={onPointerUp}

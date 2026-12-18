@@ -77,6 +77,7 @@
 
 .title {
   margin: 0;
+  max-width: 100%;
   font-family: var(--font-display-sans);
   font-size: clamp(2.25rem, 4vw, 4.5rem);
   font-weight: var(--font-bitcount-weight-semibold);
@@ -84,12 +85,13 @@
   line-height: 0.92;
   letter-spacing: -0.04em;
   text-transform: uppercase;
+  overflow-wrap: break-word;
   color: var(--foreground);
 }
 
 .description {
   margin: 0;
-  max-width: 34rem;
+  max-width: 100%;
   font-family: var(--font-description);
   font-size: clamp(1rem, 1.2vw, 1.125rem);
   font-weight: 400;
@@ -230,14 +232,16 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-24);
+  min-width: 0;
   max-width: none;
   margin: 0;
   text-align: left;
-  align-items: flex-start;
+  align-items: stretch;
 }
 
 .copyStack {
   display: grid;
+  min-width: 0;
 }
 
 .copyText {
@@ -245,6 +249,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-16);
+  min-width: 0;
+  max-width: 100%;
 }
 
 .copyText:not([data-copy-active]) {
@@ -360,9 +366,9 @@
   transform: rotate(90deg);
 }
 
-/* Phones: cards first, then the arrows (pinned right under the cards so a
-   longer title can't push them around), then the copy. */
-@media (max-width: 767px) {
+/* Narrow screens: cards first, then the arrows (pinned right under the cards
+   so a longer title can't push them around), then the copy. */
+@media (max-width: 1199px) {
   .carousel {
     order: -1;
   }
@@ -372,11 +378,12 @@
   }
 }
 
-@media (min-width: 768px) {
+@media (min-width: 1200px) {
   .layout {
-    grid-template-columns: minmax(16rem, 24rem) minmax(0, 1fr);
-    gap: clamp(2rem, 4vw, 4rem);
-    align-items: center;
+    /* Copy stays readable, and the carousel keeps the rest of the row. */
+    grid-template-columns: clamp(18rem, 24vw, 28rem) minmax(0, 1fr);
+    gap: clamp(2.5rem, 4vw, 4.5rem);
+    align-items: start;
   }
 
   /* The column matches the card's height; Case study and the arrows sit on
@@ -392,13 +399,19 @@
   }
 
   .carousel {
-    --card-w: min(48rem, 100%);
+    /* Fallback before the fan is measured. Perspective makes the stack
+       wider than a fixed ratio, so the fitted width is set in JS. */
+    --card-w: min(
+      calc(100% / 1.62),
+      calc((100dvh - var(--nav-height) - 10rem) * 1.6)
+    );
   }
 
   .viewport {
+    width: var(--card-w);
     height: auto;
     aspect-ratio: 16 / 10;
-    max-width: 48rem;
+    max-width: none;
   }
 
   .slide {
@@ -415,7 +428,7 @@
 
 @media (min-width: 901px) {
   .title {
-    font-size: clamp(2.5rem, 3.6vw, 4rem);
+    font-size: clamp(2.15rem, 3vw, 3.25rem);
   }
 
   .description {
@@ -426,6 +439,12 @@
   .liveButton,
   .caseStudy {
     font-size: 0.82rem;
+  }
+}
+
+@media (min-width: 1200px) {
+  .title {
+    font-size: clamp(2rem, 2.4vw, 3.15rem);
   }
 }
 

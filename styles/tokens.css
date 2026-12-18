@@ -148,6 +148,14 @@ html {
   color-scheme: dark;
 }
 
+/* Scrollbar — square system chrome. Accent only while dragging or hovering. */
+:root {
+  --scrollbar-size: 10px;
+  --scrollbar-track: var(--background);
+  --scrollbar-thumb: color-mix(in srgb, var(--foreground) 36%, transparent);
+  --scrollbar-thumb-hover: var(--accent);
+}
+
 html[data-overlay-theme="scroll-top"] {
   --overlay-layer-primary: var(--background);
   --overlay-layer-secondary: var(--background);

@@ -37,7 +37,7 @@ export function LocalTime({ timezone, label, className }: LocalTimeProps) {
   }, [timezone]);
 
   return (
-    <p className={className}>
+    <span className={className}>
       {time ? (
         <>
           <time dateTime={time} suppressHydrationWarning>
@@ -46,6 +46,6 @@ export function LocalTime({ timezone, label, className }: LocalTimeProps) {
         </>
       ) : null}
       <span>{label}</span>
-    </p>
+    </span>
   );
 }
