@@ -50,6 +50,8 @@
 .pi-host:hover .pi-x .pi-p-b,.pi-host:focus-visible .pi-x .pi-p-b{animation:pi-swapB .4s steps(1,end)}
 .pi-host:hover .pi-device-gamepad-2 .pi-p-a,.pi-host:focus-visible .pi-device-gamepad-2 .pi-p-a{animation:pi-blink .4s steps(1,end) infinite}
 .pi-host:hover .pi-device-gamepad-2 .pi-p-b,.pi-host:focus-visible .pi-device-gamepad-2 .pi-p-b{animation:pi-blink .4s steps(1,end) .2s infinite}
+.pi-host:hover .pi-terminal .pi-p-a,.pi-host:focus-visible .pi-terminal .pi-p-a{animation:pi-nR .5s steps(1,end) 2}
+.pi-host:hover .pi-terminal .pi-p-b,.pi-host:focus-visible .pi-terminal .pi-p-b{animation:pi-blink .5s steps(1,end) infinite}
 .pi-pop .pi{animation:pi-drop .4s steps(2,end)}
 @media (prefers-reduced-motion: reduce){.pi-host .pi *,.pi-pop .pi{animation:none!important}
 .pi-host:active .pi{transform:none}}
@@ -103,6 +105,7 @@
 .pi-host.pi-clk .pi-download .pi-p-a{animation:pi-slam .5s steps(2,end)}
 .pi-host.pi-clk .pi-download .pi-p-base{animation:pi-tray .5s steps(1,end)}
 .pi-host.pi-clk .pi-printer .pi-p-a{animation:pi-shoot .5s steps(3,end)}
+.pi-host.pi-clk .pi-terminal .pi-p-b{animation:pi-type .3s steps(4,end) backwards}
 .pi-host.pi-clk .pi-x .pi-p-a{animation:pi-swapA .14s steps(1,end) 3}
 .pi-host.pi-clk .pi-x .pi-p-b{animation:pi-swapB .14s steps(1,end) 3}
 .pi-host.pi-clk .pi-copy .pi-p-a{animation:pi-merge .4s steps(2,end)}
