@@ -188,13 +188,20 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
             {portfolio.hero.location}
             {time ? ` · ${time} ${portfolio.contact.timezoneLabel.split(" ")[0]}` : ""}
           </Comment>
-          {portfolio.hero.availability ? (
-            <span className={styles.status}>
-              <span className={styles.statusDot} aria-hidden="true" />
-              open to work
-            </span>
-          ) : null}
         </Line>
+        {portfolio.hero.availability ? (
+          <Line i={1}>
+            <span className={styles.gitMark} aria-hidden="true" />
+            <Tag>export const</Tag> <Key>status</Key> <Punct>=</Punct>{" "}
+            <a className={styles.status} href={`mailto:${portfolio.contact.email}`}>
+              <span className={styles.punct}>&quot;</span>
+              open to work
+              <span className={styles.punct}>&quot;</span>
+            </a>
+            <Punct>;</Punct>
+            <span className={styles.cursor} aria-hidden="true" />
+          </Line>
+        ) : null}
         <Gap />
         <Gap />
 

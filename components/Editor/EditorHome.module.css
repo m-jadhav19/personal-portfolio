@@ -222,35 +222,51 @@
   font-weight: 700;
 }
 
-.status {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-left: 1.5rem;
-  padding: 0 0.6rem;
-  border: 1px solid #2a2a2e;
+/* "open to work" reads as a live constant: green string, a pulsing
+   change marker in the gutter, and the text cursor parked after it. */
+.root .status {
   color: var(--live);
-  font-size: 0.85em;
-  line-height: 1.6;
-  white-space: nowrap;
+  text-decoration: none;
 }
 
-.statusDot {
-  width: 0.45rem;
-  height: 0.45rem;
-  border-radius: 50%;
+.root .status:hover {
+  text-decoration: underline !important;
+  text-underline-offset: 4px;
+}
+
+.gitMark {
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: calc(var(--gutter) + 0.3rem);
+  width: 3px;
   background: var(--live);
-  box-shadow: 0 0 0 0 var(--live);
-  animation: pulse 2.4s ease-out infinite;
+  animation: pulse 2.4s ease-in-out infinite;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.15em;
+  margin-left: 0.3ch;
+  vertical-align: -0.2em;
+  background: var(--fg);
+  animation: blink 1.1s steps(1) infinite;
 }
 
 @keyframes pulse {
-  0% {
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent);
-  }
-  70%,
+  0%,
   100% {
-    box-shadow: 0 0 0 0.45rem transparent;
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
   }
 }
 
@@ -385,10 +401,6 @@
     gap: 0.9rem;
   }
 
-  .status {
-    margin-left: 0;
-  }
-
   .foldToggle {
     margin-right: 1.5ch;
   }
@@ -404,7 +416,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .statusDot {
+  .gitMark,
+  .cursor {
     animation: none;
   }
 
