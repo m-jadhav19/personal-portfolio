@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import type { Project } from "@/lib/types";
 
+import { EDITOR_THEMES, isThemeId, type EditorThemeId } from "./themes";
 import styles from "./Terminal.module.css";
 
 type TerminalProps = {
@@ -13,6 +14,8 @@ type TerminalProps = {
   onExpandAll: () => void;
   onCollapseAll: () => void;
   onReveal: (id: string) => void;
+  theme: EditorThemeId;
+  onTheme: (theme: EditorThemeId) => void;
 };
 
 type Entry = { kind: "in" | "out" | "err"; text: string };
@@ -25,13 +28,14 @@ const HELP = [
   "open <n>          open project n in a new tab",
   "cat <n>           unfold project n in the file",
   "expand | fold     unfold or fold everything",
+  "theme [name]      list or switch color themes",
   "contact           where to reach me",
   "resume            open the résumé",
   "classic           visit the previous site",
   "clear | exit      clear this log or close it",
 ];
 
-export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal }: TerminalProps) {
+export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal, theme, onTheme }: TerminalProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [log, setLog] = useState<Entry[]>([]);
@@ -115,6 +119,23 @@ export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal
       case "collapse":
         onCollapseAll();
         say("everything folded");
+        break;
+      case "theme":
+      case "themes": {
+        const name = arg?.toLowerCase().replace(/[^a-z]/g, "");
+        if (!name) {
+          say(...EDITOR_THEMES.map((t) => `${t.id === theme ? "●" : "○"} ${t.id.padEnd(10)} ${t.label}`));
+        } else if (isThemeId(name)) {
+          onTheme(name);
+          say(`theme set to ${name}`);
+        } else {
+          fail(`unknown theme '${arg}'. try: ${EDITOR_THEMES.map((t) => t.id).join(", ")}`);
+        }
+        break;
+      }
+      case "synthwave":
+        onTheme("synthwave");
+        say("🌆 welcome to 1984");
         break;
       case "contact":
       case "email":

@@ -8,6 +8,8 @@ import { resumeDocument } from "@/content/resume";
 import { Line, Tag, Str, Key, Comment, Punct, Fold, Gap } from "./parts";
 import { FloatingHead } from "./FloatingHead";
 import { Terminal } from "./Terminal";
+import { ThemePicker, useEditorTheme } from "./ThemePicker";
+import { EDITOR_THEMES } from "./themes";
 import { useScramble } from "./useScramble";
 import { useLocalTime } from "./useLocalTime";
 import styles from "./EditorHome.module.css";
@@ -39,6 +41,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
   const name = useScramble(portfolio.headerTaglineTwo);
   const time = useLocalTime(portfolio.contact.timezone);
 
+  const [theme, setTheme] = useEditorTheme();
   const [section, setSection] = useState("hero");
   const [progress, setProgress] = useState(0);
 
@@ -133,6 +136,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
           mandar.tsx
         </span>
         <nav className={styles.topnav} aria-label="Elsewhere">
+          <ThemePicker theme={theme} onChange={setTheme} />
           <a href="/resume">
             <Punct>&lt;</Punct>
             <Tag>a</Tag>
@@ -483,6 +487,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
         <span>{section === "hero" ? "mandar.tsx" : `mandar.tsx › ${section}`}</span>
         <span className={styles.statusSpacer} />
         <span className={styles.statusOptional}>{progress}%</span>
+        <span className={styles.statusOptional}>{EDITOR_THEMES.find((t) => t.id === theme)?.label}</span>
         <span className={styles.statusOptional}>UTF-8</span>
         <span className={styles.statusOptional}>TSX</span>
         <span>{time ? `${time} IST` : "IST"}</span>
@@ -494,6 +499,8 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
         onExpandAll={expandAll}
         onCollapseAll={collapseAll}
         onReveal={reveal}
+        theme={theme}
+        onTheme={setTheme}
       />
     </div>
   );

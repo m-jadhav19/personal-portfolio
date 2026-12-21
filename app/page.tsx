@@ -1,15 +1,25 @@
 import type { Metadata } from "next";
-import { JetBrains_Mono } from "next/font/google";
+import { JetBrains_Mono, Victor_Mono } from "next/font/google";
 
 import { EditorHome } from "@/components/Editor";
+import { THEME_BOOT_SCRIPT } from "@/components/Editor/themes";
 import { portfolio } from "@/content/portfolio";
 
 /** Editor redesign typeface — every glyph on the home page uses it. */
 const editorMono = JetBrains_Mono({
   subsets: ["latin"],
-  weight: ["400", "700"],
+  weight: ["300", "400", "600", "800"],
   style: ["normal", "italic"],
   variable: "--font-editor",
+  display: "swap",
+});
+
+/** Cursive italic used only for comments, Operator-style. */
+const commentItalic = Victor_Mono({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["italic"],
+  variable: "--font-comment",
   display: "swap",
 });
 
@@ -19,5 +29,11 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <EditorHome fontClassName={editorMono.variable} />;
+  return (
+    <>
+      {/* Applies a saved color theme before first paint. */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      <EditorHome fontClassName={`${editorMono.variable} ${commentItalic.variable}`} />
+    </>
+  );
 }

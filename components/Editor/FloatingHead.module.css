@@ -88,7 +88,7 @@
   max-width: 17rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--accent);
-  background: #111318;
+  background: var(--bg-raised);
   color: var(--fg);
   font-size: 13px;
   line-height: 1.5;

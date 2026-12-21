@@ -1,14 +1,27 @@
 /* Editor redesign — the whole home page reads like one source file. */
 
 .root {
+  /* Theme tokens. Midnight is the default; other themes override below. */
   --bg: #0a0b0d;
-  --bg-raised: #131315;
+  --bg-raised: #131418;
+  --border: #1d1f24;
+  --guide: #1b1e24;
   --fg: #ececec;
+  --prose: #c9c9cd;
   --muted: #565b66;
   --tag: #8a909c;
   --accent: #6ea8fe;
+  --key: var(--accent);
+  --str: var(--fg);
   --comment: #6b7590;
   --live: #b6ff3b;
+  --on-accent: #0a0b0d;
+  --bar: var(--accent);
+  --panel: var(--accent);
+  --glow-key: none;
+  --glow-tag: none;
+  --glow-str: none;
+  --backdrop: none;
 
   --gutter: 4.5rem;
   --pad: 1.5rem;
@@ -18,13 +31,23 @@
   position: relative;
   min-height: 100vh;
   min-height: 100dvh;
-  background: var(--bg);
+  background-color: var(--bg);
+  background-image: var(--backdrop);
+  background-attachment: fixed;
   color: var(--fg);
+  transition:
+    background-color 240ms ease,
+    color 240ms ease;
   font-family: var(--font-editor), ui-monospace, "SFMono-Regular", Menlo, monospace;
   font-size: 15px;
   line-height: var(--lh);
-  font-feature-settings: "calt" 0, "liga" 0;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  /* Coding ligatures on: </ /> => != render as single glyphs. */
+  font-feature-settings: "calt" 1, "liga" 1, "zero" 1;
+  font-variant-ligatures: contextual common-ligatures;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
   counter-reset: ln;
   isolation: isolate;
 }
@@ -72,12 +95,12 @@
 .topbar {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 50;
   display: flex;
   align-items: stretch;
   justify-content: space-between;
   height: 2.5rem;
-  border-bottom: 1px solid #1d1d20;
+  border-bottom: 1px solid var(--border);
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   backdrop-filter: blur(8px);
   font-size: 13px;
@@ -88,7 +111,7 @@
   align-items: center;
   gap: 0.6rem;
   padding: 0 1.25rem;
-  border-right: 1px solid #1d1d20;
+  border-right: 1px solid var(--border);
   border-top: 1px solid var(--accent);
   background: var(--bg);
   color: var(--fg);
@@ -154,7 +177,9 @@
   padding-right: 0.5rem;
   text-align: right;
   color: var(--muted);
+  font-size: 0.86em;
   font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
   user-select: none;
   pointer-events: none;
 }
@@ -167,7 +192,7 @@
   bottom: 0;
   left: calc(var(--gutter) + var(--pad));
   width: calc(var(--i, 0) * var(--tab));
-  background: repeating-linear-gradient(to right, #1b1e24 0 1px, transparent 1px var(--tab));
+  background: repeating-linear-gradient(to right, var(--guide) 0 1px, transparent 1px var(--tab));
   pointer-events: none;
   z-index: -1;
 }
@@ -186,28 +211,36 @@
 
 .punct {
   color: var(--muted);
+  font-weight: 300;
 }
 
 .tag {
   color: var(--tag);
+  text-shadow: var(--glow-tag);
 }
 
 .key {
-  color: var(--accent);
+  color: var(--key);
+  text-shadow: var(--glow-key);
 }
 
 .str,
 .value {
-  color: var(--fg);
+  color: var(--str);
+  text-shadow: var(--glow-str);
 }
 
+/* Comments switch to a cursive italic, like Operator-style editor fonts. */
 .comment {
   color: var(--comment);
+  font-family: var(--font-comment), var(--font-editor), monospace;
   font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
 }
 
 .prose {
-  color: #c9c9cd;
+  color: var(--prose);
 }
 
 .h1,
@@ -219,7 +252,8 @@
 }
 
 .h1 {
-  font-weight: 700;
+  font-weight: 800;
+  letter-spacing: 0;
 }
 
 /* "open to work" reads as a live constant: green string, a pulsing
@@ -295,7 +329,9 @@
   display: inline;
   margin: 0;
   font: inherit;
-  color: var(--accent);
+  font-weight: 600;
+  color: var(--key);
+  text-shadow: var(--glow-key);
 }
 
 .foldToggle:hover .foldLabel {
@@ -399,6 +435,12 @@
 
   .topnav {
     gap: 0.9rem;
+    padding: 0 0.75rem;
+  }
+
+  .topnav a .punct,
+  .topnav a .tag {
+    display: none;
   }
 
   .foldToggle {
@@ -441,8 +483,8 @@
   gap: 1.25rem;
   height: 1.6rem;
   padding: 0 1rem;
-  background: var(--accent);
-  color: #0a0b0d;
+  background: var(--bar);
+  color: var(--on-accent);
   font-size: 12px;
   line-height: 1;
   white-space: nowrap;
@@ -469,4 +511,106 @@
   .statusbar .statusOptional {
     display: none;
   }
+}
+
+/* ── Themes ──────────────────────────────────────────── */
+
+:global(html[data-editor-theme="synthwave"]) .root {
+  --bg: #241b2f;
+  --bg-raised: #2f2541;
+  --border: #34294f;
+  --guide: #34294f;
+  --fg: #ffffff;
+  --prose: #e6dcf5;
+  --muted: #7f6f9c;
+  --tag: #72f1b8;
+  --accent: #ff7edb;
+  --key: #ff7edb;
+  --str: #ff8b39;
+  --comment: #848bbd;
+  --live: #fede5d;
+  --on-accent: #1a1424;
+  --bar: linear-gradient(90deg, #ff7edb, #b893ce 55%, #36f9f6);
+  --panel: #ff7edb;
+  --glow-key: 0 0 2px #100c0f, 0 0 6px #ff7edb88, 0 0 14px #ff7edb55;
+  --glow-tag: 0 0 2px #100c0f, 0 0 6px #72f1b888, 0 0 14px #72f1b844;
+  --glow-str: 0 0 2px #100c0f, 0 0 8px #ff8b3966;
+  --backdrop:
+    radial-gradient(ellipse 80% 50% at 85% 0%, #ff7edb1f, transparent 70%),
+    radial-gradient(ellipse 70% 60% at 10% 100%, #36f9f614, transparent 70%),
+    linear-gradient(180deg, #241b2f 0%, #2a1f3d 100%);
+}
+
+/* Synthwave horizon grid, fading up from the bottom of the screen. */
+:global(html[data-editor-theme="synthwave"]) .root::before {
+  content: "";
+  position: fixed;
+  inset: auto 0 0 0;
+  height: 38vh;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #ff7edb33 0 1px, transparent 1px 64px),
+    repeating-linear-gradient(0deg, #ff7edb33 0 1px, transparent 1px 32px);
+  transform: perspective(320px) rotateX(58deg);
+  transform-origin: bottom;
+  mask-image: linear-gradient(to top, #000 10%, transparent 90%);
+  opacity: 0.55;
+}
+
+:global(html[data-editor-theme="dracula"]) .root {
+  --bg: #282a36;
+  --bg-raised: #313442;
+  --border: #383a4a;
+  --guide: #373a4b;
+  --fg: #f8f8f2;
+  --prose: #e2e2dc;
+  --muted: #6272a4;
+  --tag: #ff79c6;
+  --accent: #bd93f9;
+  --key: #50fa7b;
+  --str: #f1fa8c;
+  --comment: #6272a4;
+  --live: #50fa7b;
+  --on-accent: #1e1f29;
+  --bar: #bd93f9;
+  --panel: #bd93f9;
+}
+
+:global(html[data-editor-theme="monokai"]) .root {
+  --bg: #272822;
+  --bg-raised: #31322b;
+  --border: #3a3b33;
+  --guide: #3b3c34;
+  --fg: #f8f8f2;
+  --prose: #e4e4dc;
+  --muted: #75715e;
+  --tag: #f92672;
+  --accent: #a6e22e;
+  --key: #a6e22e;
+  --str: #e6db74;
+  --comment: #88846f;
+  --live: #a6e22e;
+  --on-accent: #1e1f1a;
+  --bar: #e6db74;
+  --panel: #a6e22e;
+}
+
+:global(html[data-editor-theme="paper"]) .root {
+  --bg: #fbfaf7;
+  --bg-raised: #f0eee8;
+  --border: #e4e1d8;
+  --guide: #e9e6de;
+  --fg: #1f2328;
+  --prose: #3b4048;
+  --muted: #9a9790;
+  --tag: #8250df;
+  --accent: #0969da;
+  --key: #0969da;
+  --str: #0a3069;
+  --comment: #6e7781;
+  --live: #1a7f37;
+  --on-accent: #ffffff;
+  --bar: #0969da;
+  --panel: #0969da;
 }
