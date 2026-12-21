@@ -1,0 +1,395 @@
+/* Editor redesign — the whole home page reads like one source file. */
+
+.root {
+  --bg: #0b0b0c;
+  --bg-raised: #131315;
+  --fg: #ececec;
+  --muted: #5d5d62;
+  --tag: #8b8b92;
+  --accent: #ff6a3d;
+  --comment: #6f7d69;
+  --live: #b6ff3b;
+
+  --gutter: 4.5rem;
+  --pad: 1.5rem;
+  --tab: 4ch;
+  --lh: 1.85;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-editor), ui-monospace, "SFMono-Regular", Menlo, monospace;
+  font-size: 15px;
+  line-height: var(--lh);
+  font-feature-settings: "calt" 0, "liga" 0;
+  -webkit-font-smoothing: antialiased;
+  counter-reset: ln;
+  isolation: isolate;
+}
+
+.root ::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+.root a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.root :focus-visible {
+  outline: 1px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.skip {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.5rem 1rem;
+  background: var(--accent);
+  color: var(--bg) !important;
+}
+
+.skip:focus {
+  left: var(--pad);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ── Top bar ─────────────────────────────────────────── */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  height: 2.5rem;
+  border-bottom: 1px solid #1d1d20;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(8px);
+  font-size: 13px;
+}
+
+.file {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0 1.25rem;
+  border-right: 1px solid #1d1d20;
+  border-top: 1px solid var(--accent);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.fileDot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.topnav {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0 var(--pad);
+}
+
+.topnav a {
+  white-space: nowrap;
+}
+
+.topnav a:hover .accent {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.accent {
+  color: var(--accent);
+}
+
+/* ── Code body ───────────────────────────────────────── */
+
+.code {
+  padding: 1rem 0 0;
+}
+
+.line {
+  position: relative;
+  min-height: calc(1em * var(--lh));
+  padding-left: calc(var(--gutter) + var(--pad) + var(--i, 0) * var(--tab));
+  padding-right: var(--pad);
+  counter-increment: ln;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 4rem;
+}
+
+.line::before {
+  content: counter(ln, decimal-leading-zero);
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--gutter);
+  padding-right: 0.5rem;
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  pointer-events: none;
+}
+
+.line:hover {
+  background: var(--bg-raised);
+}
+
+.line:hover::before {
+  color: var(--fg);
+}
+
+.wrap {
+  max-width: calc(var(--gutter) + var(--pad) * 2 + var(--i, 0) * var(--tab) + 88ch);
+}
+
+.punct {
+  color: var(--muted);
+}
+
+.tag {
+  color: var(--tag);
+}
+
+.key {
+  color: var(--accent);
+}
+
+.str,
+.value {
+  color: var(--fg);
+}
+
+.comment {
+  color: var(--comment);
+  font-style: italic;
+}
+
+.prose {
+  color: #c9c9cd;
+}
+
+.h1,
+.h2 {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  color: var(--fg);
+}
+
+.h1 {
+  font-weight: 700;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-left: 1.5rem;
+  padding: 0 0.6rem;
+  border: 1px solid #2a2a2e;
+  color: var(--live);
+  font-size: 0.85em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--live);
+  box-shadow: 0 0 0 0 var(--live);
+  animation: pulse 2.4s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 60%, transparent);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 0.45rem transparent;
+  }
+}
+
+/* ── Folding ─────────────────────────────────────────── */
+
+.foldToggle,
+.inlineToggle {
+  position: relative;
+  display: inline;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  line-height: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.foldToggle {
+  margin-right: 3ch;
+}
+
+.foldLabel {
+  display: inline;
+  margin: 0;
+  font: inherit;
+  color: var(--accent);
+}
+
+.foldToggle:hover .foldLabel {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.foldCaret,
+.caret {
+  position: absolute;
+  right: calc(100% + 1.25ch);
+  top: 0;
+  display: inline-block;
+  color: var(--fg);
+  font-size: 0.8em;
+  transition: transform 160ms ease;
+}
+
+.caret {
+  color: var(--muted);
+}
+
+.foldCaret[data-open="true"],
+.caret[data-open="true"] {
+  transform: rotate(90deg);
+}
+
+.inlineToggle:hover .caret {
+  color: var(--accent);
+}
+
+.bracket {
+  color: var(--fg);
+}
+
+/* ── Projects ────────────────────────────────────────── */
+
+.projectTitle {
+  color: var(--fg);
+}
+
+.inlineToggle:hover .projectTitle {
+  color: var(--accent);
+}
+
+.link {
+  color: var(--fg);
+  text-decoration: underline !important;
+  text-decoration-color: var(--muted) !important;
+  text-underline-offset: 4px;
+}
+
+.link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent) !important;
+}
+
+.preview {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 30;
+  width: 320px;
+  aspect-ratio: 16 / 10;
+  border: 1px solid var(--accent);
+  background: var(--bg-raised);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease;
+  will-change: transform;
+}
+
+.preview[data-visible="true"] {
+  opacity: 1;
+}
+
+.preview img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ── Small screens ───────────────────────────────────── */
+
+@media (max-width: 899px) {
+  .root {
+    --gutter: 2.25rem;
+    --pad: 0.9rem;
+    --tab: 2ch;
+    font-size: 12.5px;
+  }
+
+  .hideNarrow {
+    display: none;
+  }
+
+  .file {
+    padding: 0 0.9rem;
+  }
+
+  .topnav {
+    gap: 0.9rem;
+  }
+
+  .status {
+    margin-left: 0;
+  }
+
+  .foldToggle {
+    margin-right: 1.5ch;
+  }
+
+  .foldCaret,
+  .caret {
+    right: calc(100% + 0.6ch);
+  }
+
+  .preview {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .statusDot {
+    animation: none;
+  }
+
+  .foldCaret,
+  .caret,
+  .preview {
+    transition: none;
+  }
+}

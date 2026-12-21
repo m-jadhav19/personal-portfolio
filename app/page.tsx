@@ -1,25 +1,23 @@
-import { About } from "@/components/About";
-import { Capabilities } from "@/components/Capabilities";
-import { Experience } from "@/components/Experience";
-import { ContactFooter } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
-import { Lab } from "@/components/Lab";
-import { Metrics } from "@/components/Metrics";
-import { FeaturedWork } from "@/components/Projects";
-import { TechTicker } from "@/components/TechTicker";
+import type { Metadata } from "next";
+import { JetBrains_Mono } from "next/font/google";
+
+import { EditorHome } from "@/components/Editor";
+import { portfolio } from "@/content/portfolio";
+
+/** Editor redesign typeface — every glyph on the home page uses it. */
+const editorMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-editor",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: `${portfolio.headerTaglineTwo} — ${portfolio.headerTaglineThree}`,
+  description: portfolio.aboutCopy,
+};
 
 export default function HomePage() {
-  return (
-    <main id="top">
-      <Hero />
-      <TechTicker />
-      <FeaturedWork />
-      <About />
-      <Capabilities />
-      <Lab />
-      <Experience />
-      <Metrics />
-      <ContactFooter />
-    </main>
-  );
+  return <EditorHome fontClassName={editorMono.variable} />;
 }
