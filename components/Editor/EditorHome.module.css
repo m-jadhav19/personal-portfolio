@@ -1,13 +1,13 @@
 /* Editor redesign — the whole home page reads like one source file. */
 
 .root {
-  --bg: #0b0b0c;
+  --bg: #0a0b0d;
   --bg-raised: #131315;
   --fg: #ececec;
-  --muted: #5d5d62;
-  --tag: #8b8b92;
-  --accent: #ff6a3d;
-  --comment: #6f7d69;
+  --muted: #565b66;
+  --tag: #8a909c;
+  --accent: #6ea8fe;
+  --comment: #6b7590;
   --live: #b6ff3b;
 
   --gutter: 4.5rem;
@@ -124,11 +124,19 @@
 /* ── Code body ───────────────────────────────────────── */
 
 .code {
-  padding: 1rem 0 0;
+  padding: 1rem 0 3rem;
+}
+
+/* Leave a lane on the right for the floating head on very wide screens. */
+@media (min-width: 1680px) {
+  .code {
+    padding-right: 260px;
+  }
 }
 
 .line {
   position: relative;
+  z-index: 0;
   min-height: calc(1em * var(--lh));
   padding-left: calc(var(--gutter) + var(--pad) + var(--i, 0) * var(--tab));
   padding-right: var(--pad);
@@ -149,6 +157,19 @@
   font-variant-numeric: tabular-nums;
   user-select: none;
   pointer-events: none;
+}
+
+/* Indent guides, one faint rule per tab stop. */
+.line::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--gutter) + var(--pad));
+  width: calc(var(--i, 0) * var(--tab));
+  background: repeating-linear-gradient(to right, #1b1e24 0 1px, transparent 1px var(--tab));
+  pointer-events: none;
+  z-index: -1;
 }
 
 .line:hover {
@@ -391,5 +412,48 @@
   .caret,
   .preview {
     transition: none;
+  }
+}
+
+/* ── Status bar ──────────────────────────────────────── */
+
+.statusbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  height: 1.6rem;
+  padding: 0 1rem;
+  background: var(--accent);
+  color: #0a0b0d;
+  font-size: 12px;
+  line-height: 1;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.statusbar span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.statusSpacer {
+  flex: 1;
+}
+
+@media (max-width: 899px) {
+  .statusbar {
+    gap: 0.9rem;
+    padding: 0 0.75rem;
+    font-size: 11px;
+  }
+
+  .statusbar .statusOptional {
+    display: none;
   }
 }

@@ -6,6 +6,7 @@ import { portfolio } from "@/content/portfolio";
 import { resumeDocument } from "@/content/resume";
 
 import { Line, Tag, Str, Key, Comment, Punct, Fold, Gap } from "./parts";
+import { FloatingHead } from "./FloatingHead";
 import { Terminal } from "./Terminal";
 import { useScramble } from "./useScramble";
 import { useLocalTime } from "./useLocalTime";
@@ -37,6 +38,32 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
 
   const name = useScramble(portfolio.headerTaglineTwo);
   const time = useLocalTime(portfolio.contact.timezone);
+
+  const [section, setSection] = useState("hero");
+  const [progress, setProgress] = useState(0);
+
+  // Status bar: which block is in view, and how far down the file we are.
+  useEffect(() => {
+    const ids = ["projects", "experience", "stack", "about", "contact"];
+    const onScroll = () => {
+      const line = window.innerHeight * 0.2;
+      let current = "hero";
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.getBoundingClientRect().top < line) current = id;
+      }
+      setSection(current);
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      setProgress(max > 0 ? Math.round((window.scrollY / max) * 100) : 0);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, [open]);
 
   const isOpen = useCallback((id: string) => open.has(id), [open]);
 
@@ -441,6 +468,18 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
           <img src={preview} alt="" width={320} height={200} />
         ) : null}
       </div>
+
+      <FloatingHead />
+
+      <footer className={styles.statusbar} aria-label="Status bar">
+        <span>⎇ main</span>
+        <span>{section === "hero" ? "mandar.tsx" : `mandar.tsx › ${section}`}</span>
+        <span className={styles.statusSpacer} />
+        <span className={styles.statusOptional}>{progress}%</span>
+        <span className={styles.statusOptional}>UTF-8</span>
+        <span className={styles.statusOptional}>TSX</span>
+        <span>{time ? `${time} IST` : "IST"}</span>
+      </footer>
 
       <Terminal
         projects={portfolio.projects}

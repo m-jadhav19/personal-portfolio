@@ -1,14 +1,14 @@
 .panel {
   position: fixed;
   right: 1.5rem;
-  bottom: 1.5rem;
+  bottom: 2.6rem;
   z-index: 40;
   display: flex;
   flex-direction: column;
   width: min(26rem, calc(100vw - 2rem));
   max-height: min(24rem, 60vh);
-  background: var(--accent, #ff6a3d);
-  color: #0b0b0c;
+  background: var(--accent, #6ea8fe);
+  color: #0a0b0d;
   font-size: 13.5px;
   line-height: 1.7;
   box-shadow: 0.5rem 0.5rem 0 #000;
@@ -89,7 +89,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  caret-color: #0b0b0c;
+  caret-color: #0a0b0d;
 }
 
 .prompt:focus-within {
@@ -99,15 +99,15 @@
 .tab {
   position: fixed;
   right: 1rem;
-  bottom: 1rem;
+  bottom: 2.4rem;
   z-index: 40;
   display: inline-flex;
   align-items: center;
   gap: 0.4ch;
   padding: 0.55rem 0.8rem;
   border: 0;
-  background: var(--accent, #ff6a3d);
-  color: #0b0b0c;
+  background: var(--accent, #6ea8fe);
+  color: #0a0b0d;
   font: inherit;
   font-size: 13px;
   font-weight: 700;
@@ -141,7 +141,7 @@
 @media (max-width: 899px) {
   .panel {
     right: 0.75rem;
-    bottom: 0.75rem;
+    bottom: 2.3rem;
     left: 0.75rem;
     width: auto;
     font-size: 12.5px;
