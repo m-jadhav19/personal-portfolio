@@ -1,12 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { portfolio } from "@/content/portfolio";
 import { resumeDocument } from "@/content/resume";
 
 import { Line, Tag, Str, Key, Comment, Punct, Fold, Gap } from "./parts";
 import { FloatingHead } from "./FloatingHead";
+import { ProjectTitle } from "./ProjectTitle";
 import { Terminal } from "./Terminal";
 import { ThemePicker, useEditorTheme } from "./ThemePicker";
 import { EDITOR_THEMES } from "./themes";
@@ -35,8 +36,6 @@ const shortDates = (dates: string) =>
 
 export function EditorHome({ fontClassName }: EditorHomeProps) {
   const [open, setOpen] = useState<Set<string>>(() => new Set(DEFAULT_OPEN));
-  const [preview, setPreview] = useState<string | null>(null);
-  const previewRef = useRef<HTMLDivElement>(null);
 
   const name = useScramble(portfolio.headerTaglineTwo);
   const time = useLocalTime(portfolio.contact.timezone);
@@ -95,30 +94,8 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
     });
   }, []);
 
-  // Hover preview follows the pointer without re-rendering on every move.
-  const pointer = useRef({ x: 0, y: 0 });
-  useEffect(() => {
-    const place = () => {
-      const el = previewRef.current;
-      if (!el) return;
-      const x = Math.min(pointer.current.x + 28, window.innerWidth - el.offsetWidth - 16);
-      const y = Math.min(pointer.current.y + 20, window.innerHeight - el.offsetHeight - 16);
-      el.style.transform = `translate3d(${x}px, ${y}px, 0)`;
-    };
-    const onMove = (event: PointerEvent) => {
-      pointer.current = { x: event.clientX, y: event.clientY };
-      if (preview) place();
-    };
-    if (preview) place();
-    window.addEventListener("pointermove", onMove);
-    return () => window.removeEventListener("pointermove", onMove);
-  }, [preview]);
-
-  const showPreview = (src: string) => (event: React.PointerEvent) => {
-    if (event.pointerType !== "mouse") return;
-    setPreview(src);
-  };
-  const hidePreview = () => setPreview(null);
+  // Which project row the mouse is over: its thumbnail opens inside the line.
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const email = portfolio.contact.email;
   const github = portfolio.socials.find((s) => s.title === "Github")?.link ?? "";
@@ -219,8 +196,8 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
                 <div
                   key={project.slug}
                   className={styles.project}
-                  onPointerEnter={showPreview(project.imageSrc)}
-                  onPointerLeave={hidePreview}
+                  onPointerEnter={(e) => e.pointerType === "mouse" && setHovered(project.id)}
+                  onPointerLeave={() => setHovered((h) => (h === project.id ? null : h))}
                 >
                   <Line i={3} id={id}>
                     <button
@@ -244,7 +221,11 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
                         <Str>{project.year}</Str>
                       </span>
                       <Punct>&gt;</Punct>
-                      <span className={styles.projectTitle}>{project.title}</span>
+                      <ProjectTitle
+                        title={project.title}
+                        imageSrc={project.imageSrc}
+                        active={hovered === project.id || expanded}
+                      />
                       {expanded ? null : (
                         <>
                           <Punct>&lt;/</Punct>
@@ -467,18 +448,6 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
           <Gap key={i} />
         ))}
       </main>
-
-      <div
-        ref={previewRef}
-        className={styles.preview}
-        data-visible={preview ? "true" : "false"}
-        aria-hidden="true"
-      >
-        {preview ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={preview} alt="" width={320} height={200} />
-        ) : null}
-      </div>
 
       <FloatingHead />
 
