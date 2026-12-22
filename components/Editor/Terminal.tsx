@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import type { Project } from "@/lib/types";
 
+import { CRT_BOOT_EVENT } from "./crt/CrtLoader";
 import { EDITOR_THEMES, isThemeId, type EditorThemeId } from "./themes";
 import styles from "./Terminal.module.css";
 
@@ -32,6 +33,7 @@ const HELP = [
   "contact           where to reach me",
   "resume            open the résumé",
   "classic           visit the previous site",
+  "boot              replay the CRT start-up",
   "clear | exit      clear this log or close it",
 ];
 
@@ -158,6 +160,11 @@ export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal
         setLog((prev) => [...prev, ...out]);
         setOpen(false);
         return;
+      case "boot":
+      case "reboot":
+        window.dispatchEvent(new Event(CRT_BOOT_EVENT));
+        say("rebooting…");
+        break;
       case "sudo":
         fail("nice try.");
         break;

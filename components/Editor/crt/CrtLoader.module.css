@@ -1,0 +1,200 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #0b0b12 0%, #040406 70%);
+  color: #e9e6ff;
+  font-family: var(--font-editor), ui-monospace, monospace;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+/* Scanlines and a soft vignette over everything, like glass. */
+.overlay::before,
+.overlay::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.overlay::before {
+  z-index: 2;
+  background: repeating-linear-gradient(to bottom, rgb(0 0 0 / 0.28) 0 1px, transparent 1px 3px);
+  mix-blend-mode: multiply;
+}
+
+.overlay::after {
+  z-index: 3;
+  background: radial-gradient(ellipse at center, transparent 55%, rgb(0 0 0 / 0.65) 100%);
+}
+
+.tube {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.25rem;
+  transform-origin: center;
+  animation: flicker 3.2s steps(1) infinite;
+}
+
+.screen {
+  position: relative;
+  line-height: 0;
+}
+
+.canvas,
+.glow {
+  display: block;
+  image-rendering: pixelated;
+}
+
+.glow {
+  position: absolute;
+  inset: 0;
+  opacity: 0.9;
+  mix-blend-mode: screen;
+  transform: scale(1.01);
+}
+
+.canvas {
+  position: relative;
+}
+
+.readout,
+.bar {
+  margin: 0;
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  white-space: pre;
+  text-shadow:
+    0 0 6px color-mix(in srgb, var(--accent, #6ea8fe) 70%, transparent),
+    0 0 1px #fff;
+}
+
+.prompt {
+  color: var(--accent, #6ea8fe);
+}
+
+.bar {
+  color: var(--accent, #6ea8fe);
+}
+
+.barEmpty {
+  opacity: 0.35;
+}
+
+.cursor {
+  display: inline-block;
+  width: 0.55em;
+  height: 1.05em;
+  margin-left: 0.3ch;
+  vertical-align: -0.15em;
+  background: currentColor;
+  animation: blink 0.9s steps(1) infinite;
+}
+
+.skip {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 4;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid rgb(255 255 255 / 0.2);
+  background: none;
+  color: rgb(255 255 255 / 0.7);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.skip:hover {
+  color: #fff;
+  border-color: var(--accent, #6ea8fe);
+}
+
+/* Power on: a bright line opens into the picture. */
+.overlay[data-phase="on"] .tube {
+  animation: powerOn 380ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Power off: the picture collapses to a line, then a dot, then the page shows through. */
+.overlay[data-phase="off"] {
+  animation: fadeOut 520ms ease-in both;
+}
+
+.overlay[data-phase="off"] .tube {
+  animation: powerOff 420ms cubic-bezier(0.7, 0, 0.84, 0) both;
+}
+
+@keyframes powerOn {
+  0% {
+    transform: scale(1, 0.004);
+    filter: brightness(6);
+  }
+  45% {
+    transform: scale(1, 0.004);
+    filter: brightness(4);
+  }
+  100% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+}
+
+@keyframes powerOff {
+  0% {
+    transform: scale(1, 1);
+    filter: brightness(1);
+  }
+  55% {
+    transform: scale(1, 0.006);
+    filter: brightness(5);
+  }
+  100% {
+    transform: scale(0, 0.006);
+    filter: brightness(8);
+  }
+}
+
+@keyframes fadeOut {
+  0%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  47% {
+    opacity: 0.94;
+  }
+  48% {
+    opacity: 1;
+  }
+  82% {
+    opacity: 0.97;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+@media (max-width: 599px) {
+  .readout,
+  .bar {
+    font-size: 11.5px;
+  }
+}

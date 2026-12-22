@@ -10,6 +10,7 @@ import {
   mouthPath,
 } from "@/components/Hero/portrait/portraitPaths";
 
+import { CRT_DONE_EVENT } from "./crt/CrtLoader";
 import styles from "./FloatingHead.module.css";
 
 const LINES = [
@@ -88,13 +89,24 @@ export function FloatingHead() {
     return () => window.clearTimeout(timer);
   }, []);
 
-  // Say hello once, shortly after load.
+  // Say hello once, shortly after load (or after the CRT start-up finishes).
   useEffect(() => {
-    const hello = window.setTimeout(() => {
-      setLine(0);
-      nextLine.current = 1;
-    }, 1400);
-    return () => window.clearTimeout(hello);
+    let hello = 0;
+    const greet = () => {
+      hello = window.setTimeout(() => {
+        setLine(0);
+        nextLine.current = 1;
+      }, 700);
+    };
+    if (document.documentElement.getAttribute("data-crt") === "on") {
+      window.addEventListener(CRT_DONE_EVENT, greet, { once: true });
+    } else {
+      greet();
+    }
+    return () => {
+      window.clearTimeout(hello);
+      window.removeEventListener(CRT_DONE_EVENT, greet);
+    };
   }, []);
 
   useEffect(() => {

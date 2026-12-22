@@ -6,6 +6,7 @@ import { portfolio } from "@/content/portfolio";
 import { resumeDocument } from "@/content/resume";
 
 import { Line, Tag, Str, Key, Comment, Punct, Fold, Gap } from "./parts";
+import { CrtLoader } from "./crt/CrtLoader";
 import { FloatingHead } from "./FloatingHead";
 import { ProjectTitle } from "./ProjectTitle";
 import { Terminal } from "./Terminal";
@@ -102,7 +103,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
   const linkedin = portfolio.socials.find((s) => s.title === "LinkedIn")?.link ?? "";
 
   return (
-    <div className={`${styles.root} ${fontClassName ?? ""}`}>
+    <div className={`${styles.root} ${fontClassName ?? ""}`} data-editor-root>
       <a className={styles.skip} href="#projects">
         Skip to projects
       </a>
@@ -449,6 +450,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
         ))}
       </main>
 
+      <CrtLoader />
       <FloatingHead />
 
       <footer className={styles.statusbar} aria-label="Status bar">

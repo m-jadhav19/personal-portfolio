@@ -611,3 +611,16 @@
   --bar: #0969da;
   --panel: #0969da;
 }
+
+/* First visit: hide the page until the CRT loader mounts. Reveals on its own
+   after 4s in case scripts never run. */
+:global(html[data-crt="pending"]) .root {
+  visibility: hidden;
+  animation: crtReveal 0s 4s forwards;
+}
+
+@keyframes crtReveal {
+  to {
+    visibility: visible;
+  }
+}

@@ -16,11 +16,12 @@ export function isThemeId(value: unknown): value is EditorThemeId {
 }
 
 /**
- * Runs before first paint so a saved theme never flashes the default.
+ * Runs before first paint so a saved theme never flashes the default, and so the
+ * page stays hidden until the CRT start-up takes over on a first visit.
  * Kept tiny and dependency-free because it is inlined into the HTML.
  */
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
+export const THEME_BOOT_SCRIPT = `(function(){var d=document.documentElement;try{var t=localStorage.getItem(${JSON.stringify(
   THEME_STORAGE_KEY,
-)});var ok=${JSON.stringify(EDITOR_THEMES.map((t) => t.id))};document.documentElement.setAttribute("data-editor-theme",ok.indexOf(t)>-1?t:${JSON.stringify(
+)});var ok=${JSON.stringify(EDITOR_THEMES.map((t) => t.id))};d.setAttribute("data-editor-theme",ok.indexOf(t)>-1?t:${JSON.stringify(
   DEFAULT_THEME,
-)});}catch(e){}})();`;
+)});}catch(e){}try{if(sessionStorage.getItem("crt-booted")!=="1"&&!matchMedia("(prefers-reduced-motion: reduce)").matches){d.setAttribute("data-crt","pending");}}catch(e){}})();`;
