@@ -11,28 +11,31 @@ export const CRT_BOOT_EVENT = "crt:boot";
 export const CRT_DONE_EVENT = "crt:done";
 
 const SESSION_KEY = "crt-booted";
-const COLS = 3;
-const GAP = 5; // dots between faces
-const RUN_MS = 3000; // faces on screen
-const ON_MS = 380; // power-on
-const OFF_MS = 520; // power-off
+const RUN_MS = 2200; // face on screen
+const ON_MS = 320; // power-on
+const OFF_MS = 460; // power-off
 
-const IDLE: CrtFrame[] = ["rest", "rest", "rest", "blink", "lookLeft", "lookRight", "rest"];
-const SPECIAL: CrtFrame[] = ["grin", "wink", "surprised", "tongue", "dizzy", "love", "shades"];
-
-const STEPS = [
-  "mounting mandar.tsx",
-  "loading projects [8]",
-  "compiling experience",
-  "warming up the phosphor",
-  "ready",
+/** One calm, friendly sequence: look around, blink, then grin and wink hello. */
+const TIMELINE: [number, CrtFrame][] = [
+  [0, "rest"],
+  [450, "blink"],
+  [560, "rest"],
+  [820, "lookRight"],
+  [1150, "rest"],
+  [1300, "lookLeft"],
+  [1560, "rest"],
+  [1640, "blink"],
+  [1750, "grin"],
+  [2000, "wink"],
 ];
 
-type Cell = { frame: CrtFrame; until: number; shift: number };
-
-function pick<T>(list: T[]) {
-  return list[Math.floor(Math.random() * list.length)];
+function frameAt(t: number): CrtFrame {
+  let frame: CrtFrame = "rest";
+  for (const [at, f] of TIMELINE) if (t >= at) frame = f;
+  return frame;
 }
+
+const STEPS = ["loading mandar.tsx", "loading mandar.tsx", "ready"];
 
 /** Read a colour token from the editor theme, with a fallback. */
 function token(name: string, fallback: string) {
@@ -86,9 +89,9 @@ function makeDot(color: string, size: number, lit: boolean) {
 }
 
 /**
- * Landing animation: a CRT dot-matrix screen of nine pixel-art Mandars that
- * blink, glance, grin and spin a hypno spiral while the "file" loads, then the
- * tube powers off into the editor. Plays once per session; click or press any
+ * Landing animation: one small pixel-art Mandar on a CRT dot-matrix screen
+ * looks around, blinks and winks hello while the "file" loads, then the tube
+ * powers off into the editor. Plays once per session; click or press any
  * key to skip. Skipped entirely for reduced motion.
  */
 export function CrtLoader() {
@@ -182,10 +185,9 @@ export function CrtLoader() {
     if (!canvas || !glow) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const total = COLS * CRT_GRID + (COLS - 1) * GAP;
-    const box = Math.min(window.innerWidth * 0.86, window.innerHeight * 0.62, 640);
-    const pitch = Math.max(3, Math.floor((box / total) * dpr));
-    const size = total * pitch;
+    const box = Math.min(window.innerWidth * 0.42, window.innerHeight * 0.3, 200);
+    const pitch = Math.max(4, Math.floor((box / CRT_GRID) * dpr));
+    const size = CRT_GRID * pitch;
     for (const c of [canvas, glow]) {
       c.width = c.height = size;
       c.style.width = c.style.height = `${size / dpr}px`;
@@ -195,56 +197,33 @@ export function CrtLoader() {
 
     const accent = token("--accent", "#6ea8fe");
     const palette = [
-      makeDot("#101016", pitch, false), // 0 off
-      makeDot(mixHex(accent, "#0b1a6b", 0.35), pitch, true), // 1 ink
+      makeDot("#0e0e14", pitch, false), // 0 off
+      makeDot(mixHex(accent, "#0b1a6b", 0.3), pitch, true), // 1 ink
       makeDot("#f6e7cf", pitch, true), // 2 skin
       makeDot(accent, pitch, true), // 3 accent
-      makeDot("#ff3355", pitch, true), // 4 red
+      makeDot("#ff6b81", pitch, true), // 4 red
       makeDot("#ffffff", pitch, true), // 5 hot
     ];
 
     const begin = performance.now();
-    const cells: Cell[] = Array.from({ length: COLS * COLS }, () => ({
-      frame: "rest" as CrtFrame,
-      until: 0,
-      shift: 0,
-    }));
-    const center = Math.floor((COLS * COLS) / 2);
-
-    const choose = (i: number, t: number): Cell => {
-      // Choreography: a spiral in the middle early on, everyone grins near the end.
-      if (t > RUN_MS - 700) return { frame: i === center ? "wink" : "grin", until: t + 9999, shift: 0 };
-      if (i === center && t > 900 && t < 1700) return { frame: "spiral", until: 1700, shift: 0 };
-      const special = Math.random() < 0.28;
-      const frame = special ? pick(SPECIAL) : pick(IDLE);
-      const hold = frame === "blink" ? 110 : special ? 420 + Math.random() * 300 : 180 + Math.random() * 380;
-      return { frame, until: t + hold, shift: Math.random() < 0.08 ? (Math.random() < 0.5 ? -1 : 1) : 0 };
-    };
+    let last: CrtFrame | null = null;
 
     const draw = (now: number) => {
-      const t = now - begin;
-      ctx.clearRect(0, 0, size, size);
-      for (let i = 0; i < cells.length; i++) {
-        if (t >= cells[i].until) cells[i] = choose(i, t);
-        const { frame, shift } = cells[i];
+      const frame = frameAt(now - begin);
+      if (frame !== last) {
+        last = frame;
         const px = CRT_SPRITES[frame];
-        const ox = (i % COLS) * (CRT_GRID + GAP);
-        const oy = Math.floor(i / COLS) * (CRT_GRID + GAP);
-        // Rolling glitch: a band of rows slides sideways for a frame.
-        const band = (Math.floor(t / 40) + i * 7) % 60;
+        ctx.clearRect(0, 0, size, size);
         for (let y = 0; y < CRT_GRID; y++) {
-          const rowShift = shift && Math.abs(y - band % CRT_GRID) < 2 ? shift : 0;
           for (let x = 0; x < CRT_GRID; x++) {
-            const sx = x - rowShift;
-            const v = sx >= 0 && sx < CRT_GRID ? px[y * CRT_GRID + sx] : 0;
-            ctx.drawImage(palette[v], (ox + x) * pitch, (oy + y) * pitch);
+            ctx.drawImage(palette[px[y * CRT_GRID + x]], x * pitch, y * pitch);
           }
         }
+        gctx.clearRect(0, 0, size, size);
+        gctx.filter = `blur(${Math.max(2, pitch * 0.8)}px)`;
+        gctx.drawImage(canvas, 0, 0);
+        gctx.filter = "none";
       }
-      gctx.clearRect(0, 0, size, size);
-      gctx.filter = `blur(${Math.max(2, pitch * 0.9)}px)`;
-      gctx.drawImage(canvas, 0, 0);
-      gctx.filter = "none";
       rafRef.current = requestAnimationFrame(draw);
     };
     rafRef.current = requestAnimationFrame(draw);
@@ -253,8 +232,6 @@ export function CrtLoader() {
 
   if (phase === "idle") return null;
 
-  const bar = 20;
-  const filled = Math.round((progress / 100) * bar);
 
   return (
     <div
@@ -270,13 +247,12 @@ export function CrtLoader() {
           <canvas ref={canvasRef} className={styles.canvas} aria-hidden="true" />
         </div>
         <p className={styles.readout}>
-          <span className={styles.prompt}>C:/&gt;</span> {STEPS[step]}
+          {STEPS[step]}
           <span className={styles.cursor} aria-hidden="true" />
         </p>
-        <p className={styles.bar} aria-hidden="true">
-          [{"█".repeat(filled)}
-          <span className={styles.barEmpty}>{"░".repeat(bar - filled)}</span>] {String(progress).padStart(3, " ")}%
-        </p>
+        <span className={styles.track} aria-hidden="true">
+          <span className={styles.fill} style={{ transform: `scaleX(${progress / 100})` }} />
+        </span>
       </div>
       <button
         type="button"
