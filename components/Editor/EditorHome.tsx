@@ -6,6 +6,7 @@ import { portfolio } from "@/content/portfolio";
 import { resumeDocument } from "@/content/resume";
 
 import { Line, Tag, Str, Key, Comment, Punct, Fold, Gap } from "./parts";
+import { CrtScreen, useCrt } from "./Crt";
 import { FloatingHead } from "./FloatingHead";
 import { ProjectTitle } from "./ProjectTitle";
 import { Terminal } from "./Terminal";
@@ -41,6 +42,7 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
   const time = useLocalTime(portfolio.contact.timezone);
 
   const [theme, setTheme] = useEditorTheme();
+  const [crt, setCrt] = useCrt();
   const [section, setSection] = useState("hero");
   const [progress, setProgress] = useState(0);
 
@@ -457,6 +459,14 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
         <span className={styles.statusSpacer} />
         <span className={styles.statusOptional}>{progress}%</span>
         <span className={styles.statusOptional}>{EDITOR_THEMES.find((t) => t.id === theme)?.label}</span>
+        <button
+          type="button"
+          className={`${styles.statusButton} ${styles.statusOptional}`}
+          onClick={() => setCrt(!crt)}
+          aria-pressed={crt}
+        >
+          CRT {crt ? "on" : "off"}
+        </button>
         <span className={styles.statusOptional}>UTF-8</span>
         <span className={styles.statusOptional}>TSX</span>
         <span>{time ? `${time} IST` : "IST"}</span>
@@ -470,7 +480,11 @@ export function EditorHome({ fontClassName }: EditorHomeProps) {
         onReveal={reveal}
         theme={theme}
         onTheme={setTheme}
+        crt={crt}
+        onCrt={setCrt}
       />
+
+      <CrtScreen channel={theme} />
     </div>
   );
 }

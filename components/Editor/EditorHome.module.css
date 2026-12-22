@@ -493,6 +493,23 @@
   gap: 0.4rem;
 }
 
+.statusbar .statusButton {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 0.4rem;
+  margin: 0 -0.4rem;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.statusbar .statusButton:hover {
+  background: oklch(0% 0 0 / 0.12);
+}
+
 .statusSpacer {
   flex: 1;
 }
@@ -510,6 +527,15 @@
 }
 
 /* ── Themes ──────────────────────────────────────────── */
+
+/* With the CRT on, accent text gets a soft phosphor halo. Body text stays crisp. */
+:global(html:not([data-crt="off"])) .root {
+  --glow-key: 0 0 7px color-mix(in oklch, var(--key) 40%, transparent);
+}
+
+:global(html:not([data-crt="off"])[data-editor-theme="paper"]) .root {
+  --glow-key: none;
+}
 
 :global(html[data-editor-theme="synthwave"]) .root {
   --bg: #241b2f;

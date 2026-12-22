@@ -11,6 +11,9 @@ export type EditorThemeId = (typeof EDITOR_THEMES)[number]["id"];
 export const THEME_STORAGE_KEY = "editor-theme";
 export const DEFAULT_THEME: EditorThemeId = "midnight";
 
+/** CRT effects are on unless the visitor turned them off. */
+export const CRT_STORAGE_KEY = "editor-crt";
+
 export function isThemeId(value: unknown): value is EditorThemeId {
   return EDITOR_THEMES.some((t) => t.id === value);
 }
@@ -23,4 +26,4 @@ export const THEME_BOOT_SCRIPT = `(function(){try{var t=localStorage.getItem(${J
   THEME_STORAGE_KEY,
 )});var ok=${JSON.stringify(EDITOR_THEMES.map((t) => t.id))};document.documentElement.setAttribute("data-editor-theme",ok.indexOf(t)>-1?t:${JSON.stringify(
   DEFAULT_THEME,
-)});}catch(e){}})();`;
+)});if(localStorage.getItem(${JSON.stringify(CRT_STORAGE_KEY)})==="off")document.documentElement.setAttribute("data-crt","off");}catch(e){}})();`;

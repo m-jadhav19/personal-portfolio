@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 
 import type { Project } from "@/lib/types";
 
+import { rebootScreen } from "./Crt";
 import { EDITOR_THEMES, isThemeId, type EditorThemeId } from "./themes";
 import styles from "./Terminal.module.css";
 
@@ -16,6 +17,8 @@ type TerminalProps = {
   onReveal: (id: string) => void;
   theme: EditorThemeId;
   onTheme: (theme: EditorThemeId) => void;
+  crt: boolean;
+  onCrt: (on: boolean) => void;
 };
 
 type Entry = { kind: "in" | "out" | "err"; text: string };
@@ -29,13 +32,15 @@ const HELP = [
   "cat <n>           unfold project n in the file",
   "expand | fold     unfold or fold everything",
   "theme [name]      list or switch color themes",
+  "crt [on|off]      scanlines and screen glow",
+  "reboot            switch the screen off and on",
   "contact           where to reach me",
   "resume            open the résumé",
   "classic           visit the previous site",
   "clear | exit      clear this log or close it",
 ];
 
-export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal, theme, onTheme }: TerminalProps) {
+export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal, theme, onTheme, crt, onCrt }: TerminalProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [log, setLog] = useState<Entry[]>([]);
@@ -136,6 +141,17 @@ export function Terminal({ projects, email, onExpandAll, onCollapseAll, onReveal
       case "synthwave":
         onTheme("synthwave");
         say("🌆 welcome to 1984");
+        break;
+      case "crt": {
+        const next = arg === "on" ? true : arg === "off" ? false : !crt;
+        onCrt(next);
+        say(`crt ${next ? "on" : "off"}`);
+        break;
+      }
+      case "reboot":
+      case "restart":
+        rebootScreen();
+        say("rebooting…");
         break;
       case "contact":
       case "email":
