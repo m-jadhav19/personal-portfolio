@@ -1,3 +1,5 @@
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
 import type { Metadata, Viewport } from "next";
 import { Monoton, Open_Sans, Orbitron, Share_Tech_Mono, Syncopate } from "next/font/google";
 
@@ -73,6 +75,8 @@ export default function RootLayout({
     >
       <body className={shareTechMono.className} suppressHydrationWarning>
         <Providers>{children}</Providers>
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );
