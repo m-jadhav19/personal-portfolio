@@ -1,25 +1,35 @@
-import { About } from "@/components/About";
-import { Capabilities } from "@/components/Capabilities";
-import { Experience } from "@/components/Experience";
-import { ContactFooter } from "@/components/Footer";
-import { Hero } from "@/components/Hero";
-import { Lab } from "@/components/Lab";
-import { Metrics } from "@/components/Metrics";
-import { FeaturedWork } from "@/components/Projects";
-import { TechTicker } from "@/components/TechTicker";
+import type { Metadata } from "next";
+import { Geist, Geist_Mono } from "next/font/google";
+
+import { EditorHome } from "@/components/Editor";
+import { THEME_BOOT_SCRIPT } from "@/components/Editor/themes";
+import { portfolio } from "@/content/portfolio";
+
+/** Code typeface: open, evenly spaced letterforms that stay readable at small sizes. */
+const editorMono = Geist_Mono({
+  subsets: ["latin"],
+  variable: "--font-editor",
+  display: "swap",
+});
+
+/** Reading typeface for longer passages (project write-ups, about text). */
+const editorSans = Geist({
+  subsets: ["latin"],
+  variable: "--font-prose",
+  display: "swap",
+});
+
+export const metadata: Metadata = {
+  title: `${portfolio.headerTaglineTwo} — ${portfolio.headerTaglineThree}`,
+  description: portfolio.aboutCopy,
+};
 
 export default function HomePage() {
   return (
-    <main id="top">
-      <Hero />
-      <TechTicker />
-      <FeaturedWork />
-      <About />
-      <Capabilities />
-      <Lab />
-      <Experience />
-      <Metrics />
-      <ContactFooter />
-    </main>
+    <>
+      {/* Applies a saved color theme before first paint. */}
+      <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
+      <EditorHome fontClassName={`${editorMono.variable} ${editorSans.variable}`} />
+    </>
   );
 }

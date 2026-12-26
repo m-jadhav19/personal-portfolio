@@ -1,0 +1,152 @@
+.head {
+  position: fixed;
+  top: 4.5rem;
+  right: 2.5rem;
+  z-index: 35;
+  width: 220px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.head[data-dragging="true"] {
+  cursor: grabbing;
+}
+
+.head:focus-visible {
+  outline: 1px dashed var(--accent);
+  outline-offset: 6px;
+}
+
+.bob {
+  display: block;
+  animation: bob 5.5s ease-in-out infinite;
+  filter: drop-shadow(0 18px 24px rgb(0 0 0 / 0.55));
+  transition: transform 200ms ease;
+}
+
+.head:hover .bob {
+  transform: scale(1.04) rotate(-2deg);
+}
+
+.head[data-dragging="true"] .bob {
+  animation-play-state: paused;
+  transform: scale(1.08) rotate(4deg);
+}
+
+@keyframes bob {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: -2deg;
+  }
+  50% {
+    translate: 0 -10px;
+    rotate: 2deg;
+  }
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.pupil {
+  transform: translate(var(--ex, 0), var(--ey, 0));
+  transition: transform 90ms linear;
+}
+
+.bracketL,
+.bracketR {
+  transition: transform 260ms cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+.head:hover .bracketL {
+  transform: translateX(-10px);
+}
+
+.head:hover .bracketR {
+  transform: translateX(10px);
+}
+
+.browsUp {
+  transform: translateY(-5px);
+}
+
+.bubble {
+  position: absolute;
+  right: calc(100% - 1rem);
+  top: 18%;
+  max-width: 17rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--accent);
+  background: var(--bg-raised);
+  color: var(--fg);
+  font-size: 13px;
+  line-height: 1.5;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: 6px 0;
+  transition:
+    opacity 160ms ease,
+    translate 160ms ease;
+}
+
+.bubble[data-visible="true"] {
+  opacity: 1;
+  translate: 0 0;
+}
+
+@media (max-width: 1679px) {
+  .head {
+    width: 190px;
+    right: 1rem;
+  }
+}
+
+@media (max-width: 1199px) {
+  .head {
+    width: 160px;
+  }
+}
+
+@media (max-width: 899px) {
+  .head {
+    top: auto;
+    right: auto;
+    left: 0.5rem;
+    bottom: 2.2rem;
+    width: 84px;
+  }
+
+  .bubble {
+    right: auto;
+    left: 0.5rem;
+    top: auto;
+    bottom: calc(100% + 0.25rem);
+    font-size: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bob {
+    animation: none;
+  }
+
+  .pupil,
+  .bracketL,
+  .bracketR,
+  .bubble {
+    transition: none;
+  }
+}

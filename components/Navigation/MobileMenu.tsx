@@ -99,7 +99,7 @@ export function MobileMenu({
         <nav className={styles.mobileLinks} aria-label="Mobile">
           {navigation.map((item, index) => {
             const isPageLink = Boolean(item.href) || isResume;
-            const href = item.href ?? (isResume ? `/#${item.id}` : `#${item.id}`);
+            const href = item.href ?? (isResume ? `/classic#${item.id}` : `#${item.id}`);
 
             return (
               <a
