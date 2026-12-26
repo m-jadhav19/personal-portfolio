@@ -1,0 +1,67 @@
+name: Web vitals
+
+# Measures the live site and publishes the numbers for the Web Vitals widget at
+# https://raw.githubusercontent.com/m-jadhav19/personal-portfolio/vitals/vitals.json
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["scripts/vitals/**", ".github/workflows/vitals.yml"]
+  # On a pull request the check only measures. It publishes nothing.
+  pull_request:
+    paths: ["scripts/vitals/**", ".github/workflows/vitals.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-package-lock
+        working-directory: scripts/vitals
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+      - name: Measure the live site
+        run: npm run measure -- "$RUNNER_TEMP/vitals.json"
+        working-directory: scripts/vitals
+        env:
+          VITALS_CHANNEL: chrome
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vitals
+          path: ${{ runner.temp }}/vitals.json
+
+  publish:
+    needs: measure
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publish-vitals
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: vitals
+          path: out
+      # The vitals branch holds one commit. vercel.json there stops Vercel from building it.
+      - name: Replace the vitals branch
+        working-directory: out
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo '{ "git": { "deploymentEnabled": false } }' > vercel.json
+          git init -q -b vitals
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add vitals.json vercel.json
+          git commit -q -m "Update web vitals"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" vitals
