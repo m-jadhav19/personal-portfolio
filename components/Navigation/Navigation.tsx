@@ -90,7 +90,7 @@ export function Navigation() {
 
 	const onNavigate = (id: string) => {
 		if (isResume) {
-			void goWithTransition(id === 'top' ? '/classic' : `/classic#${id}`)
+			void goWithTransition(id === 'top' ? '/' : `/#${id}`)
 			return
 		}
 		void scrollToSection(id)
@@ -111,7 +111,7 @@ export function Navigation() {
 				<div className={styles.inner}>
 					<Logo
 						innerRef={logoRef}
-						href={isResume ? '/classic' : '#top'}
+						href={isResume ? '/' : '#top'}
 						onClick={() => {
 							if (isResume) {
 								void goWithTransition('/')
@@ -145,7 +145,7 @@ export function Navigation() {
 							const magneticIndex = isResume ? index + 1 : index
 							const magnetic = magneticHandlers[magneticIndex]
 							const isPageLink = Boolean(item.href) || isResume
-							const href = item.href ?? (isResume ? `/classic#${item.id}` : `#${item.id}`)
+							const href = item.href ?? (isResume ? `/#${item.id}` : `#${item.id}`)
 							const isActive = item.href ? isResume && item.id === 'resume' : !isResume && activeSection === item.id
 
 							return (
