@@ -409,7 +409,7 @@ export function DogTownScene({ dogNames, timezone }: DogTownSceneProps) {
       <RunPanel
         hud={hud}
         dog={dog}
-        dogName={dogName}
+        dogNames={dogNames}
         onChooseDog={(id) => controls.current?.chooseDog(id)}
         onPlay={() => controls.current?.play()}
         onResume={() => controls.current?.resume()}

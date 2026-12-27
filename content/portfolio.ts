@@ -60,11 +60,8 @@ export const portfolio: Portfolio = {
     timezone: "Asia/Kolkata",
     timezoneLabel: "IST · UTC+5:30",
     colophon: "Built with Next.js, GSAP & Three.js",
-    mascot: {
-      name: "Pixel",
-      /** One name per dog in the footer game. */
-      dogs: { black: "Pixel", brown: "Pixel" },
-    },
+    /** The two dogs in the footer game. */
+    dogs: { black: "Mogambo", brown: "Jay" },
   },
   resumeUrl: "/resume",
   projects: [
