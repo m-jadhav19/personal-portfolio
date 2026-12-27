@@ -1,4 +1,7 @@
-/** Routes the portfolio actually serves. Anything else is the blue-screen lock. */
+/**
+ * Routes that use the classic portfolio chrome (loader, nav, cursor, overlays).
+ * The home page ("/") is the editor redesign and renders without it.
+ */
 export function isPortfolioRoute(pathname: string | null | undefined) {
   if (!pathname) return true;
 
@@ -7,5 +10,5 @@ export function isPortfolioRoute(pathname: string | null | undefined) {
       ? pathname.slice(0, -1)
       : pathname;
 
-  return path === "/" || path === "/resume";
+  return path === "/classic" || path === "/resume";
 }

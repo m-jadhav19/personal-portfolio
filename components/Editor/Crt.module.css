@@ -1,0 +1,221 @@
+/* CRT glass over the editor page. Every layer is decorative and click-through. */
+
+.screen {
+  --scan: oklch(0% 0 0 / 0.16);
+  --edge: oklch(0% 0 0 / 0.42);
+  --beam: color-mix(in oklch, var(--accent) 35%, oklch(100% 0 0));
+
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+}
+
+:global(html[data-crt="off"]) .screen {
+  display: none;
+}
+
+:global(html[data-editor-theme="paper"]) .screen {
+  --scan: oklch(0% 0 0 / 0.05);
+  --edge: oklch(0% 0 0 / 0.12);
+}
+
+/* One dark line every 4px. Thin enough that glyphs stay whole. */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 3px, var(--scan) 3px 4px);
+  mix-blend-mode: multiply;
+}
+
+/* Darkened, softly faded edges, like curved glass. */
+.vignette {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 120% 110% at 50% 50%, transparent 62%, var(--edge) 100%);
+}
+
+/* A faint brighter band that rolls down the screen, like a slow refresh. */
+.band {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 18dvh;
+  background: linear-gradient(to bottom, transparent, oklch(100% 0 0 / 0.035) 50%, transparent);
+  animation: roll 9s linear infinite;
+}
+
+@keyframes roll {
+  from {
+    transform: translateY(-20dvh);
+  }
+  to {
+    transform: translateY(110dvh);
+  }
+}
+
+/* ── Power on / off ───────────────────────────────────── */
+
+.tube {
+  position: absolute;
+  inset: 0;
+}
+
+.shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--bg);
+}
+
+.shutterTop {
+  top: 0;
+}
+
+.shutterBottom {
+  bottom: 0;
+}
+
+.beam {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: var(--beam);
+  box-shadow: 0 0 12px 1px color-mix(in oklch, var(--accent) 60%, transparent);
+  transform: scaleX(0);
+}
+
+.screen[data-power="boot"] .shutterTop {
+  animation: openUp 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.screen[data-power="boot"] .shutterBottom {
+  animation: openDown 900ms cubic-bezier(0.7, 0, 0.2, 1) both;
+}
+
+.screen[data-power="boot"] .beam {
+  animation: beamOn 900ms ease-out both;
+}
+
+@keyframes openUp {
+  0%,
+  32% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(-100%);
+  }
+}
+
+@keyframes openDown {
+  0%,
+  32% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+@keyframes beamOn {
+  0% {
+    transform: scaleX(0);
+    opacity: 1;
+  }
+  30% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  60% {
+    transform: scaleX(1) scaleY(6);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.screen[data-power="off"] .shutterTop {
+  animation: closeDown 1100ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.screen[data-power="off"] .shutterBottom {
+  animation: closeUp 1100ms cubic-bezier(0.5, 0, 0.75, 0) both;
+}
+
+.screen[data-power="off"] .beam {
+  animation: beamOff 1100ms ease-in both;
+}
+
+@keyframes closeDown {
+  from {
+    transform: translateY(-100%);
+  }
+  40%,
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes closeUp {
+  from {
+    transform: translateY(100%);
+  }
+  40%,
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes beamOff {
+  0%,
+  34% {
+    transform: scaleX(1);
+    opacity: 0;
+  }
+  42% {
+    transform: scaleX(1);
+    opacity: 1;
+  }
+  75% {
+    transform: scaleX(0.004);
+    opacity: 1;
+  }
+  100% {
+    transform: scaleX(0);
+    opacity: 0;
+  }
+}
+
+/* ── Channel change, played when the theme switches ───── */
+
+.channel {
+  position: absolute;
+  inset: 0;
+  animation: channel 380ms ease-out both;
+}
+
+@keyframes channel {
+  0% {
+    backdrop-filter: blur(6px) brightness(1.35);
+    transform: translateX(6px);
+  }
+  35% {
+    backdrop-filter: blur(3px) brightness(1.15);
+    transform: translateX(-3px);
+  }
+  100% {
+    backdrop-filter: blur(0) brightness(1);
+    transform: translateX(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .band,
+  .channel,
+  .tube {
+    display: none;
+  }
+}
