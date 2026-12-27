@@ -1,13 +1,10 @@
-import { clamp, DOG_WIDTH, mulberry32, ZOOM_SECONDS } from "./rules";
+import { COAT, DOG_HEIGHT, DOG_WIDTH, DOGS, type Dog, type DogId } from "./dogs";
+import { clamp, mulberry32, ZOOM_SECONDS } from "./rules";
 import {
   BIRD_FRAMES,
   BONE,
   CLOUD_LARGE,
   CLOUD_SMALL,
-  DOG_LEAP,
-  DOG_LOW_FRAMES,
-  DOG_RUN_FRAMES,
-  DOG_SIT,
   HEART,
   PIGEON_FRAMES,
   WOOF,
@@ -35,7 +32,9 @@ type Tones = Record<
   | "near"
   | "nearDim"
   | "nearLight"
-  | "road",
+  | "road"
+  | "sheen"
+  | "speckle",
   string
 >;
 
@@ -57,7 +56,6 @@ type Particle = {
 
 const GROUND_MARGIN = 5;
 const TOWN_HEIGHT = 84;
-const DOG_HEIGHT = DOG_RUN_FRAMES[0].height;
 
 function mix(from: Rgb, to: Rgb, amount: number) {
   const channel = (i: 0 | 1 | 2) => Math.round(from[i] + (to[i] - from[i]) * amount);
@@ -87,6 +85,7 @@ export class DogTownRenderer {
   private dpr = 1;
   private tones: Tones;
   private night = false;
+  private dog: Dog = DOGS.black;
   private layers: { far: Layer; near: Layer; ground: Layer } | null = null;
   private readonly sprites = new Map<string, HTMLCanvasElement>();
   private readonly spriteIds = new Map<Sprite, number>();
@@ -139,6 +138,10 @@ export class DogTownRenderer {
     if (JSON.stringify(palette) === JSON.stringify(this.palette)) return;
     this.palette = palette;
     this.build();
+  }
+
+  setDog(id: DogId) {
+    this.dog = DOGS[id];
   }
 
   setNight(night: boolean) {
@@ -301,6 +304,8 @@ export class DogTownRenderer {
       nearDim: mix(channels(near), paper, this.night ? 0.3 : 0.2),
       nearLight: mix(channels(near), paper, this.night ? 0.78 : 0.42),
       road: mix(base, ink, 0.62),
+      sheen: mix(ink, paper, 0.3),
+      speckle: mix(paper, ink, 0.22),
     };
   }
 
@@ -505,7 +510,8 @@ export class DogTownRenderer {
 
   private drawSky(world: DogWorld) {
     const { ctx, tones, worldWidth } = this;
-    const orbX = Math.round(worldWidth * 0.64);
+    // Narrow screens need the middle of the sky for the start panel.
+    const orbX = Math.round(worldWidth * (worldWidth < 320 ? 0.84 : 0.64));
     const orbY = this.skyY(0.72);
     const radius = 11;
 
@@ -572,12 +578,12 @@ export class DogTownRenderer {
   }
 
   private dogSprite(world: DogWorld) {
-    if (!world.grounded) return DOG_LEAP;
-    if (world.speed < 14) return DOG_SIT;
+    if (!world.grounded) return this.dog.leap;
+    if (world.speed < 14) return this.dog.sit;
     if (world.ducking) {
-      return DOG_LOW_FRAMES[Math.floor(this.stride / 0.1) % DOG_LOW_FRAMES.length];
+      return this.dog.low[Math.floor(this.stride / 0.1) % this.dog.low.length];
     }
-    return DOG_RUN_FRAMES[Math.floor(this.stride / 0.085) % DOG_RUN_FRAMES.length];
+    return this.dog.run[Math.floor(this.stride / 0.085) % this.dog.run.length];
   }
 
   private drawDog(world: DogWorld) {
@@ -597,7 +603,7 @@ export class DogTownRenderer {
       const lift = this.trail[index];
       if (lift === undefined) continue;
       ctx.globalAlpha = alpha;
-      this.drawSprite(sprite, world.dogX - index * 2.5, y(lift), "paper");
+      this.drawSprite(sprite, world.dogX - index * 2.5, y(lift), this.dog.outline);
     }
     ctx.globalAlpha = 1;
 
@@ -605,7 +611,7 @@ export class DogTownRenderer {
     const ending = world.zoom > 0 && world.zoom < ZOOM_SECONDS * 0.22;
     const flashing = world.mode !== "roam" && (world.invulnerable > 0 || ending);
     if (flashing && Math.floor(this.clock * 11) % 2 === 0) ctx.globalAlpha = 0.35;
-    this.drawSprite(sprite, world.dogX, y(world.dogLift), "paper");
+    this.drawSprite(sprite, world.dogX, y(world.dogLift), this.dog.outline);
     ctx.globalAlpha = 1;
   }
 
@@ -662,11 +668,20 @@ export class DogTownRenderer {
       sprite.width + pad * 2,
       sprite.height + pad * 2,
     );
+    const colors: Record<string, string> = {
+      "#": tones.ink,
+      o: tones.paper,
+      s: tones.sheen,
+      g: tones.speckle,
+      b: mix(COAT.b, COAT.b, 0),
+      d: mix(COAT.d, COAT.d, 0),
+      a: mix(COAT.a, COAT.a, 0),
+    };
     const paint = (dx: number, dy: number, tone?: string) => {
       sprite.rows.forEach((row, y) => {
         for (let x = 0; x < row.length; x += 1) {
           if (row[x] === ".") continue;
-          ctx.fillStyle = tone ?? (row[x] === "#" ? tones.ink : tones.paper);
+          ctx.fillStyle = tone ?? colors[row[x]];
           ctx.fillRect(x + pad + dx, y + pad + dy, 1, 1);
         }
       });

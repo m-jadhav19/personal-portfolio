@@ -1,5 +1,9 @@
+import type { MouseEvent } from "react";
+
 import { PixelIcon, type PixelIconName } from "@/components/PixelIcon";
 
+import { DogPortrait } from "./DogPortrait";
+import { DOG_IDS, DOGS, type DogId } from "./dogTown/dogs";
 import { MAX_LIVES, ZOOM_COST } from "./dogTown/rules";
 import type { Mode } from "./dogTown/world";
 import styles from "./DogTownScene.module.css";
@@ -66,12 +70,21 @@ export function RunStatus({ hud }: { hud: HudState }) {
 
 type RunPanelProps = {
   hud: HudState;
+  dog: DogId;
   dogName: string;
+  onChooseDog: (id: DogId) => void;
   onPlay: () => void;
   onResume: () => void;
 };
 
-export function RunPanel({ hud, dogName, onPlay, onResume }: RunPanelProps) {
+export function RunPanel({
+  hud,
+  dog,
+  dogName,
+  onChooseDog,
+  onPlay,
+  onResume,
+}: RunPanelProps) {
   if (hud.mode === "play") return null;
 
   if (hud.mode === "paused") {
@@ -96,6 +109,7 @@ export function RunPanel({ hud, dogName, onPlay, onResume }: RunPanelProps) {
             : `Picked up ${bones}, best run is ${formatMeters(hud.best)}`}
         </p>
         <PlayButton icon="play" label="Run again" onClick={onPlay} />
+        <DogPicker dog={dog} onChoose={onChooseDog} />
       </div>
     );
   }
@@ -112,9 +126,44 @@ export function RunPanel({ hud, dogName, onPlay, onResume }: RunPanelProps) {
         </span>
       </p>
       <PlayButton icon="device-gamepad-2" label="Play" onClick={onPlay} />
+      <DogPicker dog={dog} onChoose={onChooseDog} />
       {hud.best > 0 ? (
         <span className={styles.best}>Best run {formatMeters(hud.best)}</span>
       ) : null}
+    </div>
+  );
+}
+
+/** After a mouse or touch press, let the space bar start a run again. */
+export function releaseSpaceBar(event: MouseEvent<HTMLButtonElement>) {
+  if (event.detail > 0) event.currentTarget.blur();
+}
+
+function DogPicker({
+  dog,
+  onChoose,
+}: {
+  dog: DogId;
+  onChoose: (id: DogId) => void;
+}) {
+  return (
+    <div className={styles.dogs} role="group" aria-label="Choose a dog">
+      {DOG_IDS.map((id) => (
+        <button
+          key={id}
+          type="button"
+          className={styles.dog}
+          data-cursor="button"
+          aria-label={DOGS[id].description}
+          aria-pressed={id === dog}
+          onClick={(event) => {
+            releaseSpaceBar(event);
+            onChoose(id);
+          }}
+        >
+          <DogPortrait dog={DOGS[id]} />
+        </button>
+      ))}
     </div>
   );
 }

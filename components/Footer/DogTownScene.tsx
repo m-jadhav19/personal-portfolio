@@ -9,18 +9,20 @@ import { scrollPageTo } from "@/lib/smoothScroll";
 import {
   IconToggle,
   INITIAL_HUD,
+  releaseSpaceBar,
   RunPanel,
   RunStatus,
   type HudState,
 } from "./DogTownHud";
+import { DOG_IDS, DOG_WIDTH, type DogId } from "./dogTown/dogs";
 import { DogTownRenderer, type Palette, type Rgb } from "./dogTown/renderer";
-import { DOG_WIDTH, ZOOM_COST, ZOOM_SECONDS } from "./dogTown/rules";
+import { ZOOM_COST, ZOOM_SECONDS } from "./dogTown/rules";
 import { DogTownSound } from "./dogTown/sound";
 import { DogWorld } from "./dogTown/world";
 import styles from "./DogTownScene.module.css";
 
 type DogTownSceneProps = {
-  dogName: string;
+  dogNames: Record<DogId, string>;
   timezone: string;
 };
 
@@ -29,10 +31,12 @@ type Controls = {
   resume: () => void;
   togglePause: () => void;
   toggleSound: () => void;
+  chooseDog: (id: DogId) => void;
   pet: () => void;
 };
 
 const BEST_KEY = "dog-town-best-meters";
+const DOG_KEY = "dog-town-dog";
 const JUMP_KEYS = new Set(["Space", "ArrowUp", "KeyW"]);
 const DUCK_KEYS = new Set(["ArrowDown", "KeyS"]);
 const PAUSE_KEYS = new Set(["Escape", "KeyP"]);
@@ -71,6 +75,23 @@ function writeBest(best: number) {
     window.localStorage.setItem(BEST_KEY, String(best));
   } catch {
     // Storage is blocked: the best lasts for this visit.
+  }
+}
+
+function readDog(): DogId {
+  try {
+    const saved = window.localStorage.getItem(DOG_KEY);
+    return DOG_IDS.find((id) => id === saved) ?? "black";
+  } catch {
+    return "black";
+  }
+}
+
+function writeDog(id: DogId) {
+  try {
+    window.localStorage.setItem(DOG_KEY, id);
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
   }
 }
 
@@ -118,12 +139,13 @@ function readHud(world: DogWorld): HudState {
  * The footer game. The dog strolls through town on its own until someone
  * presses Play. With reduced motion the town stands still until then.
  */
-export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
+export function DogTownScene({ dogNames, timezone }: DogTownSceneProps) {
   const bandRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const petRef = useRef<HTMLButtonElement>(null);
   const controls = useRef<Controls | null>(null);
   const [hud, setHud] = useState<HudState>(INITIAL_HUD);
+  const [dog, setDog] = useState<DogId>("black");
   const [soundOn, setSoundOn] = useState(false);
 
   useEffect(() => {
@@ -141,6 +163,9 @@ export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
       reducedMotion,
     });
     setSoundOn(sound.restore());
+    const savedDog = readDog();
+    renderer.setDog(savedDog);
+    setDog(savedDog);
 
     let shown = "";
     const publish = () => {
@@ -245,6 +270,12 @@ export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
         setSoundOn(sound.enabled);
         // Hand the space bar back to the game.
         if (world.mode === "play") band.focus({ preventScroll: true });
+      },
+      chooseDog: (id) => {
+        renderer.setDog(id);
+        renderer.draw(world);
+        setDog(id);
+        writeDog(id);
       },
       pet: () => {
         world.pet();
@@ -360,6 +391,7 @@ export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
     };
   }, [timezone]);
 
+  const dogName = dogNames[dog];
   const running = hud.mode === "play" || hud.mode === "paused";
 
   return (
@@ -376,7 +408,9 @@ export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
       <RunStatus hud={hud} />
       <RunPanel
         hud={hud}
+        dog={dog}
         dogName={dogName}
+        onChooseDog={(id) => controls.current?.chooseDog(id)}
         onPlay={() => controls.current?.play()}
         onResume={() => controls.current?.resume()}
       />
@@ -406,7 +440,10 @@ export function DogTownScene({ dogName, timezone }: DogTownSceneProps) {
         data-cursor="button"
         aria-label={`Pet ${dogName}`}
         hidden={hud.mode !== "roam"}
-        onClick={() => controls.current?.pet()}
+        onClick={(event) => {
+          releaseSpaceBar(event);
+          controls.current?.pet();
+        }}
       />
 
       <p className="sr-only" aria-live="polite">

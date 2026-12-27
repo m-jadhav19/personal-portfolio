@@ -62,6 +62,8 @@ export const portfolio: Portfolio = {
     colophon: "Built with Next.js, GSAP & Three.js",
     mascot: {
       name: "Pixel",
+      /** One name per dog in the footer game. */
+      dogs: { black: "Pixel", brown: "Pixel" },
     },
   },
   resumeUrl: "/resume",

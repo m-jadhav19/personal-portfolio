@@ -1,9 +1,9 @@
+import { DOG_WIDTH } from "./dogs";
 import {
   ART_PX_PER_METER,
   clamp,
   DIVE_GRAVITY_SCALE,
   DOG_HITBOX,
-  DOG_WIDTH,
   GRAVITY,
   HEART_EVERY_METERS,
   HOLD_GRAVITY_SCALE,

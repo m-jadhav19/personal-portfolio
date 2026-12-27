@@ -144,6 +144,7 @@ export type Portfolio = {
     /** The pixel dog running through the footer town */
     mascot: {
       name: string;
+      dogs: { black: string; brown: string };
     };
   };
 };

@@ -1,9 +1,8 @@
-import { DOG_RUN_FRAMES, type Sprite } from "./sprites";
+import type { Sprite } from "./sprites";
 
 /* World units are art pixels and seconds. */
 
 export const ART_PX_PER_METER = 28;
-export const DOG_WIDTH = DOG_RUN_FRAMES[0].width;
 /** The part of the dog that can be hit. Forgiving: tail and snout are free. */
 export const DOG_HITBOX = { left: 5, right: 25, standing: 16, ducking: 9 };
 

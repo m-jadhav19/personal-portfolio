@@ -91,9 +91,36 @@
 
 .play:focus-visible,
 .toggle:focus-visible,
-.pet:focus-visible {
+.pet:focus-visible,
+.dog:focus-visible {
   outline: 2px solid var(--footer-ink);
   outline-offset: 3px;
+}
+
+.dogs {
+  display: flex;
+}
+
+.dog {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  min-height: 44px;
+  padding: 4px 4px 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.dog:hover,
+.dog[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.dog[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--footer-ink);
 }
 
 .forTouch {

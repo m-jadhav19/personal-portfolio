@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
+import { DOG_HEIGHT, DOG_IDS, DOG_WIDTH, DOGS } from "./dogs.ts";
 import { MAX_LIVES, playSpeed, ZOOM_COST } from "./rules.ts";
 import { DogWorld } from "./world.ts";
 
@@ -128,4 +129,14 @@ test("petting stops the stroll, then it carries on", () => {
 
 test("narrow screens run slower so there is time to react", () => {
   assert.ok(playSpeed(60, 140) < playSpeed(60, 390));
+});
+
+test("both dogs are the same size in every pose", () => {
+  for (const id of DOG_IDS) {
+    const { run, leap, low, sit } = DOGS[id];
+    for (const pose of [...run, leap, sit]) {
+      assert.deepEqual([pose.width, pose.height], [DOG_WIDTH, DOG_HEIGHT]);
+    }
+    for (const pose of low) assert.equal(pose.height, 12);
+  }
 });
