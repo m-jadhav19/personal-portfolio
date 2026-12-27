@@ -7,7 +7,6 @@ import { portfolio } from "@/content/portfolio";
 import { BackToTopLink } from "./BackToTopLink";
 import { CopyEmailButton } from "./CopyEmailButton";
 import styles from "./ContactFooter.module.css";
-import { DogTownHud } from "./DogTownHud";
 import { DogTownScene } from "./DogTownScene";
 import { LocalTime } from "./LocalTime";
 
@@ -130,7 +129,7 @@ export function ContactFooter() {
         </div>
 
         <DogTownScene
-          dogName={contact.mascot.name}
+          dogNames={contact.mascot.dogs}
           timezone={contact.timezone}
         />
       </div>
@@ -148,7 +147,6 @@ export function ContactFooter() {
           </span>
           <span>{contact.colophon}</span>
         </p>
-        <DogTownHud dogName={contact.mascot.name} className={styles.hud} />
         <BackToTopLink>
           <PixelIcon name="arrow-up" />
         </BackToTopLink>

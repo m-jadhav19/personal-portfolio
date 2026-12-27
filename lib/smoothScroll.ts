@@ -39,3 +39,10 @@ export async function smoothScrollTo(id: string) {
 
   target.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+
+/** Scrolls the page to a position, through Lenis when it is running. */
+export function scrollPageTo(top: number) {
+  const lenis = getLenis();
+  if (lenis) lenis.scrollTo(top, { duration: SCROLL_DURATION });
+  else window.scrollTo({ top });
+}

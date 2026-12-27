@@ -1,51 +1,303 @@
+/* Runs edge to edge, so the town leaves the screen instead of being cut off. */
+.band {
+  --band-inset: var(--grid-padding-inline);
+
+  position: relative;
+  z-index: 1;
+  min-height: clamp(320px, 44dvh, 460px);
+  margin-inline: calc(var(--band-inset) * -1);
+  color: var(--footer-ink);
+  outline: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* A run needs vertical swipes. The page keeps them the rest of the time. */
+.band[data-mode="play"] {
+  touch-action: none;
+}
+
 .canvas {
   position: absolute;
   inset: 0;
-  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
   pointer-events: none;
-  image-rendering: pixelated;
 }
 
-/* Reserves room for the town; the ground line lands on its bottom edge. */
-.band {
-  position: relative;
-  z-index: 1;
+/* ─── Start, pause and result ────────────────────────────────────────────── */
+
+.panel {
+  position: absolute;
+  top: 0;
+  left: var(--band-inset);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-16);
+  max-width: min(34rem, calc(100% - var(--band-inset) * 2));
+}
+
+.title,
+.note,
+.distance {
+  margin: 0;
+}
+
+.title {
+  flex-basis: 100%;
+  padding-right: 56px;
+  font-family: var(--font-display);
+  font-size: var(--text-heading-m-size);
+  font-weight: var(--font-bitcount-weight-medium);
+  line-height: 44px;
+  letter-spacing: 0;
+}
+
+.note {
+  text-wrap: balance;
+  flex-basis: 100%;
+  margin-top: calc(var(--space-16) * -1);
+}
+
+.note,
+.best {
+  font-family: var(--font-description);
+  font-size: var(--text-body-m-size);
+  line-height: 1.5;
+}
+
+.play {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-8);
+  min-height: 44px;
+  padding: 0 var(--space-24) 0 var(--space-16);
+  border: 0;
+  background: var(--footer-ink);
+  color: var(--footer-foreground);
+  font-family: var(--font-description);
+  font-size: var(--text-body-m-size);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.play:hover {
+  background: var(--footer-foreground);
+  color: var(--footer-ink);
+}
+
+.play:focus-visible,
+.toggle:focus-visible,
+.pet:focus-visible,
+.dog:focus-visible {
+  outline: 2px solid var(--footer-ink);
+  outline-offset: 3px;
+}
+
+.dogs {
+  display: flex;
+}
+
+.dog {
+  display: grid;
+  place-items: center;
+  min-width: 60px;
+  min-height: 44px;
+  padding: 4px 4px 6px;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  opacity: 0.55;
+  cursor: pointer;
+}
+
+.dog:hover,
+.dog[aria-pressed="true"] {
+  opacity: 1;
+}
+
+.dog[aria-pressed="true"] {
+  box-shadow: inset 0 -2px var(--footer-ink);
+}
+
+.forTouch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .forKeys {
+    display: none;
+  }
+
+  .forTouch {
+    display: inline;
+  }
+}
+
+/* ─── During a run ───────────────────────────────────────────────────────── */
+
+.status {
+  position: absolute;
+  top: 0;
+  right: calc(var(--band-inset) + 104px);
+  left: var(--band-inset);
   display: flex;
   align-items: flex-start;
-  min-height: clamp(180px, 24vh, 250px);
+  justify-content: space-between;
+  gap: var(--space-24);
+  visibility: hidden;
   pointer-events: none;
 }
 
-.hint {
-  max-width: 22ch;
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-label-size);
-  line-height: 1.5;
-  letter-spacing: var(--text-label-tracking);
-  text-transform: uppercase;
-  color: var(--footer-muted);
-  transition:
-    opacity var(--duration-medium) var(--ease),
-    transform var(--duration-medium) var(--ease);
+.status[data-shown="true"] {
+  visibility: visible;
 }
 
-.hintHidden {
+/* The pause panel takes the left side, so only the distance stays up. */
+.band[data-mode="paused"] .meters {
+  visibility: hidden;
+}
+
+.meters {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.lives,
+.charge {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.life {
+  display: grid;
+}
+
+.life > * {
+  grid-area: 1 / 1;
+}
+
+.life > :last-child {
+  transition:
+    opacity 0.3s var(--ease),
+    filter 0.3s var(--ease),
+    scale 0.3s var(--ease);
+}
+
+.life[data-lost="true"] > :last-child {
   opacity: 0;
-  transform: translateY(-0.4rem);
+  filter: blur(4px);
+  scale: 1.6;
+}
+
+.cells {
+  display: flex;
+  gap: 2px;
+}
+
+.cells span {
+  width: 6px;
+  height: 12px;
+  background: color-mix(in srgb, var(--footer-foreground) 32%, transparent);
+}
+
+.cells span[data-filled="true"] {
+  background: var(--footer-ink);
+}
+
+.zoomies {
+  font-family: var(--font-display);
+  font-size: var(--text-body-m-size);
+}
+
+.distance {
+  font-family: var(--font-display);
+  font-size: var(--text-heading-l-size);
+  font-weight: var(--font-bitcount-weight-medium);
+  font-variant-numeric: tabular-nums;
+  line-height: 44px;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.toggles {
+  position: absolute;
+  top: 0;
+  right: calc(var(--band-inset) - 10px);
+  display: flex;
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.toggle > span {
+  display: grid;
+  grid-area: 1 / 1;
+  transition:
+    opacity 0.25s var(--ease),
+    filter 0.25s var(--ease),
+    scale 0.25s var(--ease);
+}
+
+.toggle > span[data-shown="false"] {
+  opacity: 0;
+  filter: blur(4px);
+  scale: 0.6;
+}
+
+/* Sits over the dog on the canvas. The scene sets its left edge and width. */
+.pet {
+  position: absolute;
+  bottom: 8px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
 }
 
 @media (max-width: 700px) {
   .band {
-    min-height: 180px;
+    min-height: 340px;
+  }
+
+  .status {
+    gap: var(--space-8);
+  }
+
+  .title {
+    line-height: 40px;
+  }
+
+  .meters {
+    padding-top: 10px;
+  }
+
+  .distance {
+    font-size: var(--text-heading-m-size);
+  }
+
+  .zoomies {
+    display: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hint {
+  .life > :last-child,
+  .toggle > span {
     transition: none;
   }
 }
