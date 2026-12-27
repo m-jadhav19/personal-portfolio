@@ -22,8 +22,12 @@ type DestroySiteSimulatorProps = {
 };
 
 function readSessionMuted(): boolean {
-  if (typeof sessionStorage === "undefined") return false;
-  return sessionStorage.getItem(MUTE_KEY) === "1";
+  try {
+    return sessionStorage.getItem(MUTE_KEY) === "1";
+  } catch {
+    // Not in a browser yet, or storage is blocked.
+    return false;
+  }
 }
 
 export function DestroySiteSimulator({ onExit }: DestroySiteSimulatorProps) {

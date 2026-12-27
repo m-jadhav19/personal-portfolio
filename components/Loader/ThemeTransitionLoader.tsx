@@ -69,7 +69,7 @@ export function ThemeTransitionLoader({
 }: ThemeTransitionLoaderProps) {
   const isVice = direction === "enter-myspace";
   const [count, setCount] = useState(0);
-  const [message, setMessage] = useState(() => pickThemeLoaderMessage(direction));
+  const [message] = useState(() => pickThemeLoaderMessage(direction));
   const [isExiting, setIsExiting] = useState(false);
   const [isFading, setIsFading] = useState(false);
   const mountedAtRef = useRef(Date.now());

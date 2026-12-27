@@ -23,7 +23,6 @@ type NavItemProps = {
 }
 
 export function NavItem({number, label, href, isActive = false, isPageLink = false, icon, wrapRef, itemRef, onNavigate, onPageNavigate, onMouseMove, onMouseLeave}: NavItemProps) {
-	const id = href.replace(/^#/, '').replace(/^\//, '')
 	const className = `${styles.navItem} ${isActive ? styles.navItemActive : ''}${icon ? ' pi-host' : ''}`
 
 	return (

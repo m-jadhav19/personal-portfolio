@@ -20,28 +20,41 @@ type ResumeModeContextValue = {
 
 const STORAGE_KEY = "resume-mode";
 
+function readStoredMode(): ResumeMode | null {
+  try {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    return stored === "classic" || stored === "ascii" ? stored : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeStoredMode(mode: ResumeMode) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, mode);
+  } catch {
+    // Storage is blocked: the choice lasts for this visit.
+  }
+}
+
 const ResumeModeContext = createContext<ResumeModeContextValue | null>(null);
 
 export function ResumeModeProvider({ children }: { children: ReactNode }) {
   const [mode, setModeState] = useState<ResumeMode>("ascii");
 
   useEffect(() => {
-    const stored = window.localStorage.getItem(STORAGE_KEY);
-    if (stored === "classic" || stored === "ascii") setModeState(stored);
+    const stored = readStoredMode();
+    if (stored) setModeState(stored);
   }, []);
 
   const setMode = useCallback((next: ResumeMode) => {
     setModeState(next);
-    window.localStorage.setItem(STORAGE_KEY, next);
+    writeStoredMode(next);
   }, []);
 
   const toggleMode = useCallback(() => {
-    setModeState((current) => {
-      const next = current === "ascii" ? "classic" : "ascii";
-      window.localStorage.setItem(STORAGE_KEY, next);
-      return next;
-    });
-  }, []);
+    setMode(mode === "ascii" ? "classic" : "ascii");
+  }, [mode, setMode]);
 
   const value = useMemo(
     () => ({ mode, setMode, toggleMode }),

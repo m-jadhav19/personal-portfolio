@@ -39,7 +39,11 @@ export function BlueScreen() {
   const router = useRouter();
   const pathname = usePathname() || "/unknown";
   const [dare, setDare] = useState(false);
+  // The 404 page is prerendered without an address, so show the path once mounted.
+  const [mounted, setMounted] = useState(false);
   const resource = pathname.length > 42 ? `${pathname.slice(0, 40)}…` : pathname;
+
+  useEffect(() => setMounted(true), []);
 
   const reboot = useCallback(() => {
     router.push("/");
@@ -100,7 +104,7 @@ export function BlueScreen() {
 
       <div className={styles.stage}>
         <h1 className={styles.display}>404</h1>
-        <p className={styles.path}>{resource}</p>
+        <p className={styles.path}>{mounted ? resource : "\u00a0"}</p>
         <p className={styles.lede}>
           This address was never built. The portfolio stays on one page.
         </p>
