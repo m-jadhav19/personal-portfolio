@@ -101,7 +101,7 @@ function buildDog({ near, far, body, wag, low, sit, ...dog }: DogArt): Dog {
 
 const BLACK = buildDog({
   id: "black",
-  description: "Black dog with a white chest",
+  description: "black dog with a white chest",
   outline: "paper",
   near: "#",
   far: "s",
@@ -174,7 +174,7 @@ const BLACK = buildDog({
 
 const BROWN = buildDog({
   id: "brown",
-  description: "White dog with a brown head and tail",
+  description: "white dog with a brown head and tail",
   outline: "ink",
   near: "o",
   far: "g",

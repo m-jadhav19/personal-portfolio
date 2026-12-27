@@ -71,7 +71,7 @@ export function RunStatus({ hud }: { hud: HudState }) {
 type RunPanelProps = {
   hud: HudState;
   dog: DogId;
-  dogName: string;
+  dogNames: Record<DogId, string>;
   onChooseDog: (id: DogId) => void;
   onPlay: () => void;
   onResume: () => void;
@@ -80,11 +80,12 @@ type RunPanelProps = {
 export function RunPanel({
   hud,
   dog,
-  dogName,
+  dogNames,
   onChooseDog,
   onPlay,
   onResume,
 }: RunPanelProps) {
+  const dogName = dogNames[dog];
   if (hud.mode === "play") return null;
 
   if (hud.mode === "paused") {
@@ -109,7 +110,7 @@ export function RunPanel({
             : `Picked up ${bones}, best run is ${formatMeters(hud.best)}`}
         </p>
         <PlayButton icon="play" label="Run again" onClick={onPlay} />
-        <DogPicker dog={dog} onChoose={onChooseDog} />
+        <DogPicker dog={dog} names={dogNames} onChoose={onChooseDog} />
       </div>
     );
   }
@@ -126,7 +127,7 @@ export function RunPanel({
         </span>
       </p>
       <PlayButton icon="device-gamepad-2" label="Play" onClick={onPlay} />
-      <DogPicker dog={dog} onChoose={onChooseDog} />
+      <DogPicker dog={dog} names={dogNames} onChoose={onChooseDog} />
       {hud.best > 0 ? (
         <span className={styles.best}>Best run {formatMeters(hud.best)}</span>
       ) : null}
@@ -141,9 +142,11 @@ export function releaseSpaceBar(event: MouseEvent<HTMLButtonElement>) {
 
 function DogPicker({
   dog,
+  names,
   onChoose,
 }: {
   dog: DogId;
+  names: Record<DogId, string>;
   onChoose: (id: DogId) => void;
 }) {
   return (
@@ -154,7 +157,7 @@ function DogPicker({
           type="button"
           className={styles.dog}
           data-cursor="button"
-          aria-label={DOGS[id].description}
+          aria-label={`${names[id]}, ${DOGS[id].description}`}
           aria-pressed={id === dog}
           onClick={(event) => {
             releaseSpaceBar(event);
