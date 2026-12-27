@@ -18,6 +18,8 @@ export function useMySpaceMusic({ enabled }: UseMySpaceMusicOptions) {
   const [isLoading, setIsLoading] = useState(false);
   const [needsInteraction, setNeedsInteraction] = useState(false);
   const [volume, setVolume] = useState(0.55);
+  // Read through a ref so a volume change never rebuilds the player or refetches the playlist.
+  const volumeRef = useRef(volume);
   const [error, setError] = useState<string | null>(null);
 
   const loadTrackAt = useCallback((index: number) => {
@@ -35,7 +37,7 @@ export function useMySpaceMusic({ enabled }: UseMySpaceMusicOptions) {
     if (!audio || !current) return;
 
     audio.src = current.previewUrl;
-    audio.volume = volume;
+    audio.volume = volumeRef.current;
 
     try {
       await audio.play();
@@ -46,7 +48,7 @@ export function useMySpaceMusic({ enabled }: UseMySpaceMusicOptions) {
       setIsPlaying(false);
       setNeedsInteraction(true);
     }
-  }, [volume]);
+  }, []);
 
   const pause = useCallback(() => {
     audioRef.current?.pause();
@@ -146,6 +148,7 @@ export function useMySpaceMusic({ enabled }: UseMySpaceMusicOptions) {
   }, [enabled, playCurrent]);
 
   useEffect(() => {
+    volumeRef.current = volume;
     if (audioRef.current) {
       audioRef.current.volume = volume;
     }

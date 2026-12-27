@@ -7,6 +7,8 @@ import {
   type MySpaceTrack,
 } from "@/lib/easterEggs/myspaceMusic";
 
+const ITUNES_TIMEOUT_MS = 5_000;
+
 type ItunesResponse = {
   results?: Array<{
     trackId: number;
@@ -27,6 +29,7 @@ async function fetchItunesTracks(query: string) {
 
   const response = await fetch(url.toString(), {
     next: { revalidate: 60 * 60 * 6 },
+    signal: AbortSignal.timeout(ITUNES_TIMEOUT_MS),
   });
 
   if (!response.ok) {
@@ -40,8 +43,11 @@ async function fetchItunesTracks(query: string) {
 export async function GET() {
   try {
     const queries = pickSearchQueries(5);
-    const batches = await Promise.all(queries.map((query) => fetchItunesTracks(query)));
-    const tracks = shuffleTracks(batches.flat());
+    // One slow or failed search should not cost the visitor the whole playlist.
+    const batches = await Promise.allSettled(queries.map((query) => fetchItunesTracks(query)));
+    const tracks = shuffleTracks(
+      batches.flatMap((batch) => (batch.status === "fulfilled" ? batch.value : [])),
+    );
 
     if (tracks.length === 0) {
       return NextResponse.json(

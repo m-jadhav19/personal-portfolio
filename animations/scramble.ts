@@ -45,24 +45,29 @@ export class TextScramble {
   }
 
   private update() {
-    let output = "";
+    // Built as text nodes: the scramble characters include "<", "&" and "!", which
+    // would be read as markup if they were written through innerHTML.
+    const output: (string | Node)[] = [];
     let complete = 0;
 
     for (const item of this.queue) {
       if (this.frame >= item.end) {
         complete++;
-        output += item.to;
+        output.push(item.to);
       } else if (this.frame >= item.start) {
         if (!item.char || Math.random() < 0.28) {
           item.char = this.chars[Math.floor(Math.random() * this.chars.length)];
         }
-        output += `<span class="scramble-char">${item.char}</span>`;
+        const char = document.createElement("span");
+        char.className = "scramble-char";
+        char.textContent = item.char;
+        output.push(char);
       } else {
-        output += item.from;
+        output.push(item.from);
       }
     }
 
-    this.el.innerHTML = output;
+    this.el.replaceChildren(...output);
 
     if (complete === this.queue.length) {
       this.resolve?.();
