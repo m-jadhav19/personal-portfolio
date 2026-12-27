@@ -3,6 +3,10 @@ import path from "path";
 
 const isDev = process.env.NODE_ENV === "development";
 
+/** Vercel adds its comment toolbar to preview deployments only. */
+const isPreview = process.env.VERCEL_ENV === "preview";
+const preview = (sources: string) => (isPreview ? ` ${sources}` : "");
+
 /**
  * Next.js inlines its boot scripts and styles into static pages, so both need
  * 'unsafe-inline'. Everything else is limited to this site, apart from the
@@ -11,12 +15,13 @@ const isDev = process.env.NODE_ENV === "development";
 const contentSecurityPolicy = [
   "default-src 'self'",
   // Development also needs eval for hot reload, and Vercel's debug analytics scripts.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://*.mzstatic.com",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval' https://va.vercel-scripts.com" : ""}${preview("https://vercel.live")}`,
+  `style-src 'self' 'unsafe-inline'${preview("https://vercel.live")}`,
+  `img-src 'self' data: blob: https://*.mzstatic.com${preview("https://vercel.live https://vercel.com")}`,
   "media-src 'self' https://*.itunes.apple.com",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
+  `font-src 'self'${preview("https://vercel.live https://assets.vercel.com")}`,
+  `frame-src 'self'${preview("https://vercel.live")}`,
+  `connect-src 'self'${isDev ? " ws:" : ""}${preview("https://vercel.live wss://ws-us3.pusher.com")}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
