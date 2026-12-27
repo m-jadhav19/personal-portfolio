@@ -279,6 +279,8 @@
   }
 
   .title {
+    padding-right: 40px;
+    font-size: 1.2rem;
     line-height: 40px;
   }
 

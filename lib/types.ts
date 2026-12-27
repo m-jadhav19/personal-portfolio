@@ -142,9 +142,6 @@ export type Portfolio = {
     /** Tech credit shown in the footer bottom row */
     colophon: string;
     /** The pixel dog running through the footer town */
-    mascot: {
-      name: string;
-      dogs: { black: string; brown: string };
-    };
+    dogs: { black: string; brown: string };
   };
 };

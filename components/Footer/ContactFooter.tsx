@@ -129,7 +129,7 @@ export function ContactFooter() {
         </div>
 
         <DogTownScene
-          dogNames={contact.mascot.dogs}
+          dogNames={contact.dogs}
           timezone={contact.timezone}
         />
       </div>
