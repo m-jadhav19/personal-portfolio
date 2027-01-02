@@ -1,0 +1,25 @@
+{
+  "url": "https://mandar.is-a.dev/",
+  "measuredAt": 1798897256644,
+  "runs": 10,
+  "metrics": {
+    "LCP": {
+      "p75": 2264,
+      "good": 1,
+      "needsWork": 0,
+      "poor": 0
+    },
+    "INP": {
+      "p75": 128,
+      "good": 1,
+      "needsWork": 0,
+      "poor": 0
+    },
+    "CLS": {
+      "p75": 0.0233,
+      "good": 1,
+      "needsWork": 0,
+      "poor": 0
+    }
+  }
+}
